@@ -9,6 +9,7 @@ import json
 import time
 import re
 import base64
+import urllib.parse
 from io import BytesIO
 from datetime import datetime, timezone, timedelta
 
@@ -258,7 +259,7 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
         "dramatic spotlight, high contrast, rich colors, no text, no letters, no watermark"
     )
 
-    # 1. Utama: Cloudflare Workers AI (Gratis ~200 gambar/hari)
+    # 1. Utama: Cloudflare Workers AI
     if CF_ACCOUNT_ID and CF_API_TOKEN:
         try:
             url_cf = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell"
@@ -271,33 +272,47 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
             if res.status_code == 200:
                 img_b64 = res.json().get("result", {}).get("image")
                 if img_b64:
-                    print("Gambar animasi berhasil dibuat via Cloudflare Flux!")
+                    print("✅ Gambar animasi berhasil dibuat via Cloudflare Flux!")
                     return Image.open(BytesIO(base64.b64decode(img_b64))).convert("RGB")
             else:
-                print(f"Cloudflare AI HTTP {res.status_code}: {res.text[:150]}")
+                print(f"⚠️ Cloudflare AI gagal ({res.status_code}): {res.text[:200]}")
         except Exception as e:
-            print(f"Cloudflare AI error: {e}")
+            print(f"⚠️ Cloudflare AI error: {e}")
 
-    # 2. Cadangan: Hugging Face Inference API
+    # 2. Cadangan 1: Hugging Face Router API (Endpoint Baru)
     if HF_TOKEN:
         try:
-            url_hf = "https://api-inference.huggingface.co/models/black-forest-labs/FLUX.1-schnell"
+            url_hf = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
             res = requests.post(
                 url_hf,
                 headers={"Authorization": f"Bearer {HF_TOKEN}"},
                 json={"inputs": prompt_final},
-                timeout=40
+                timeout=45
             )
             if res.status_code == 200:
-                print("Gambar animasi berhasil dibuat via Hugging Face!")
+                print("✅ Gambar animasi berhasil dibuat via Hugging Face!")
                 return Image.open(BytesIO(res.content)).convert("RGB")
             else:
-                print(f"Hugging Face HTTP {res.status_code}: {res.text[:150]}")
+                print(f"⚠️ Hugging Face gagal ({res.status_code}): {res.text[:200]}")
         except Exception as e:
-            print(f"Hugging Face error: {e}")
+            print(f"⚠️ Hugging Face error: {e}")
 
-    # 3. Fallback kanvas gradien jika API gambar sedang tidak tersedia
-    print("Menggunakan latar gradien cadangan.")
+    # 3. Cadangan 2: Pollinations AI (Gratis Tanpa API Key)
+    try:
+        prompt_encoded = urllib.parse.quote(prompt_final)
+        seed_acak = random.randint(1, 999999)
+        url_pollinations = f"https://image.pollinations.ai/prompt/{prompt_encoded}?width=1080&height=1350&seed={seed_acak}&nologo=true&model=flux"
+        res = requests.get(url_pollinations, timeout=45)
+        if res.status_code == 200 and len(res.content) > 5000:
+            print("✅ Gambar animasi berhasil dibuat via Pollinations AI!")
+            return Image.open(BytesIO(res.content)).convert("RGB")
+        else:
+            print(f"⚠️ Pollinations gagal ({res.status_code})")
+    except Exception as e:
+        print(f"⚠️ Pollinations error: {e}")
+
+    # 4. Fallback terakhir jika semua server sedang down
+    print("⚠️ Menggunakan latar gradien cadangan.")
     return Image.new("RGB", (1080, 1350), color=(24, 34, 56))
 
 def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_animasi, gaya_animasi, output_file="hasil_fb.jpg"):
