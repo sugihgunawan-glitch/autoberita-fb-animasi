@@ -1,0 +1,35 @@
+name: Autopost Facebook Harian
+
+on:
+  schedule:
+    # Contoh berjalan 2x sehari:
+    # 01:00 UTC = 08:00 WIB
+    # 12:00 UTC = 19:00 WIB
+    - cron: '0 1 * * *'
+    - cron: '0 12 * * *'
+  workflow_dispatch: # Agar bisa dijalankan manual kapan saja lewat tombol "Run workflow"
+
+jobs:
+  run-autopost:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install requests pillow
+
+      - name: Jalankan Skrip Autopost
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+        run: python autopost_fb_animasi.py
