@@ -1,4 +1,0 @@
-google-genai
-feedparser
-pillow
-requests
