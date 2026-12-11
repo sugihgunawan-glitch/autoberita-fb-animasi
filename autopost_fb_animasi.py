@@ -137,12 +137,6 @@ def simpan_riwayat(judul_asli, judul_ai, kategori, tanggal_str, gaya_index):
         json.dump(riwayat[-150:], f, indent=4, ensure_ascii=False)
 
 def cek_status_topik(judul_kandidat, riwayat, hari_ini_str):
-    """
-    Mengembalikan:
-    - 'SKIP_HARI_INI': Jika topik sudah diposting hari ini (tidak boleh ada topik sama dalam 1 hari).
-    - 'ULANG_BEDA_HARI': Jika topik pernah diposting di hari kemarin/sebelumnya (boleh diposting lagi jika masih viral, tapi wajib ganti gaya bahasa & gaya gambar).
-    - 'BARU': Jika topik benar-benar baru.
-    """
     kata_baru = ekstrak_kata_kunci(judul_kandidat)
     if not kata_baru:
         return "BARU", 0
@@ -226,19 +220,36 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
     ===
     ENGLISH ANIMATION PROMPT
     """
-    for nama_model in ["gemini-2.5-flash-lite", "gemini-2.5-flash"]:
-        for _ in range(2):
+
+    model_daftar = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    error_terakhir = ""
+
+    for nama_model in model_daftar:
+        for percobaan in range(1, 3):
             try:
                 response = client.models.generate_content(model=nama_model, contents=prompt)
+                if not response or not response.text:
+                    print(f"[{nama_model} #{percobaan}] Respons kosong (kemungkinan terkena filter keamanan Gemini).")
+                    break  # Lanjut ke model berikutnya atau berita berikutnya
+
                 bagian = response.text.strip().split("===")
                 if len(bagian) >= 3:
                     return bagian[0].strip(), bagian[1].strip(), bagian[2].strip()
+                else:
+                    print(f"[{nama_model} #{percobaan}] Format output tidak sesuai pemisah '==='.")
             except Exception as e:
-                if "503" in str(e) or "429" in str(e):
-                    time.sleep(4)
-                    continue
-                break
-    raise Exception("Server Gemini penuh.")
+                error_terakhir = str(e)
+                print(f"[{nama_model} #{percobaan}] Error API Gemini: {error_terakhir}")
+                if "429" in error_terakhir or "503" in error_terakhir or "RESOURCE_EXHAUSTED" in error_terakhir:
+                    time.sleep(12)
+                elif "API_KEY_INVALID" in error_terakhir or "400" in error_terakhir:
+                    raise Exception(f"API Key Gemini tidak valid atau bermasalah: {error_terakhir}")
+                else:
+                    time.sleep(5)
+
+    # Kembalikan None agar skrip bisa mencoba berita kandidat berikutnya tanpa langsung crash
+    print(f"Melewati berita ini karena gagal diolah Gemini ({error_terakhir}).")
+    return None, None, None
 
 def generate_gambar_animasi(prompt_inggris, gaya_animasi):
     prompt_final = (
@@ -261,6 +272,8 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
                 if img_b64:
                     print("Gambar animasi berhasil dibuat via Cloudflare Flux!")
                     return Image.open(BytesIO(base64.b64decode(img_b64))).convert("RGB")
+            else:
+                print(f"Cloudflare AI HTTP {res.status_code}: {res.text[:150]}")
         except Exception as e:
             print(f"Cloudflare AI error: {e}")
 
@@ -277,6 +290,8 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
             if res.status_code == 200:
                 print("Gambar animasi berhasil dibuat via Hugging Face!")
                 return Image.open(BytesIO(res.content)).convert("RGB")
+            else:
+                print(f"Hugging Face HTTP {res.status_code}: {res.text[:150]}")
         except Exception as e:
             print(f"Hugging Face error: {e}")
 
@@ -326,7 +341,6 @@ def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_ani
         bbox = draw.textbbox((0, 0), baris, font=font_judul)
         lebar_baris = bbox[2] - bbox[0]
         x_tengah = (LEBAR - lebar_baris) // 2
-        # Baris terakhir diberi warna kuning emas agar makin menarik perhatian mata
         warna_teks = (255, 215, 0) if idx == len(baris_teks) - 1 and len(baris_teks) > 1 else (255, 255, 255)
         draw.text((x_tengah + 4, y_teks + 4), baris, font=font_judul, fill=(0, 0, 0))
         draw.text((x_tengah, y_teks), baris, font=font_judul, fill=warna_teks)
@@ -352,7 +366,7 @@ if __name__ == "__main__":
     hari_ini_str = sekarang.strftime("%Y-%m-%d")
     riwayat = muat_riwayat()
 
-    # Tentukan kategori sumber yang BELUM dipakai hari ini (agar 5x post dalam 1 hari selalu beda filter/kategori)
+    # Tentukan kategori sumber yang BELUM dipakai hari ini
     kategori_terpakai_hari_ini = [
         r.get("kategori") for r in riwayat if isinstance(r, dict) and r.get("tanggal") == hari_ini_str
     ]
@@ -362,12 +376,8 @@ if __name__ == "__main__":
 
     random.shuffle(kandidat_sumber)
 
-    berita_terpilih = None
-    sumber_terpilih = None
-    status_topik = "BARU"
-    gaya_lama = -1
-
-    # Tahap 1: Prioritaskan topik yang benar-benar baru
+    kandidat_berita = []
+    # Kumpulkan daftar berita BARU terlebih dahulu
     for sumber in kandidat_sumber:
         daftar = ambil_berita(sumber["rss"])
         for b in daftar:
@@ -375,78 +385,76 @@ if __name__ == "__main__":
                 continue
             status, g_lama = cek_status_topik(b["judul"], riwayat, hari_ini_str)
             if status == "BARU":
-                berita_terpilih = b
-                sumber_terpilih = sumber
-                status_topik = "BARU"
-                break
-        if berita_terpilih:
-            break
+                kandidat_berita.append((b, sumber, "BARU", -1))
 
-    # Tahap 2: Jika tidak ada topik baru, ambil topik viral dari hari kemarin yang belum diposting hari ini (dengan gaya baru)
-    if not berita_terpilih:
-        for sumber in kandidat_sumber:
-            daftar = ambil_berita(sumber["rss"])
-            for b in daftar:
-                if any(k in b["judul"].lower() for k in BLACKLIST_KATA):
-                    continue
-                status, g_lama = cek_status_topik(b["judul"], riwayat, hari_ini_str)
-                if status == "ULANG_BEDA_HARI":
-                    berita_terpilih = b
-                    sumber_terpilih = sumber
-                    status_topik = "ULANG_BEDA_HARI"
-                    gaya_lama = g_lama
-                    break
-            if berita_terpilih:
-                break
+    # Tambahkan kandidat ULANG_BEDA_HARI sebagai cadangan
+    for sumber in kandidat_sumber:
+        daftar = ambil_berita(sumber["rss"])
+        for b in daftar:
+            if any(k in b["judul"].lower() for k in BLACKLIST_KATA):
+                continue
+            status, g_lama = cek_status_topik(b["judul"], riwayat, hari_ini_str)
+            if status == "ULANG_BEDA_HARI":
+                kandidat_berita.append((b, sumber, "ULANG_BEDA_HARI", g_lama))
 
-    if not berita_terpilih:
+    if not kandidat_berita:
         print("Tidak ada kandidat berita yang memenuhi syarat saat ini.")
         exit(0)
 
-    # Pilih indeks gaya bahasa & gaya animasi yang BERBEDA jika topik berasal dari hari sebelumnya
-    pilihan_indeks = [i for i in range(len(GAYA_BAHASA_HARI)) if i != gaya_lama]
-    gaya_index = random.choice(pilihan_indeks)
-    gaya_bahasa_pilih = GAYA_BAHASA_HARI[gaya_index]
-    gaya_animasi_pilih = GAYA_ANIMASI_HARI[gaya_index]
+    berhasil_olah = False
+    for b, sumber_terpilih, status_topik, gaya_lama in kandidat_berita[:6]:  # Coba maksimal 6 kandidat berita
+        pilihan_indeks = [i for i in range(len(GAYA_BAHASA_HARI)) if i != gaya_lama]
+        gaya_index = random.choice(pilihan_indeks)
+        gaya_bahasa_pilih = GAYA_BAHASA_HARI[gaya_index]
+        gaya_animasi_pilih = GAYA_ANIMASI_HARI[gaya_index]
 
-    print(f"[{hari_ini_str}] Kategori: {sumber_terpilih['kategori']} | Status: {status_topik} | Gaya #{gaya_index}")
-    print(f"Mengolah berita: {berita_terpilih['judul']}")
+        print(f"[{hari_ini_str}] Kategori: {sumber_terpilih['kategori']} | Status: {status_topik} | Gaya #{gaya_index}")
+        print(f"Mengolah berita: {b['judul']}")
 
-    headline_cb, caption_aman, prompt_animasi = olah_konten_monetisasi(
-        GEMINI_KEY,
-        berita_terpilih["judul"],
-        berita_terpilih["ringkasan"],
-        sumber_terpilih["kategori"],
-        gaya_bahasa_pilih,
-        is_sudut_pandang_baru=(status_topik == "ULANG_BEDA_HARI")
-    )
-
-    caption_final = f"{caption_aman}\n\nSumber informasi: Media Nasional{random.choice(IKLAN_ROTASI)}"
-
-    if any(k in (headline_cb + " " + caption_final).lower() for k in BLACKLIST_KATA):
-        print("Konten diblokir filter keamanan UU ITE & Monetisasi.")
-        simpan_riwayat(berita_terpilih["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
-        exit(0)
-
-    file_gambar = buat_poster_scroll_stopping(
-        headline_cb,
-        sumber_terpilih["kategori"],
-        sumber_terpilih["warna_aksen"],
-        prompt_animasi,
-        gaya_animasi_pilih
-    )
-
-    # Posting khusus ke Facebook Page
-    with open(file_gambar, "rb") as img_file:
-        res_fb = requests.post(
-            f"https://graph.facebook.com/v19.0/{FB_PAGE_ID}/photos",
-            data={"message": caption_final, "access_token": META_TOKEN},
-            files={"source": img_file}
+        headline_cb, caption_aman, prompt_animasi = olah_konten_monetisasi(
+            GEMINI_KEY,
+            b["judul"],
+            b["ringkasan"],
+            sumber_terpilih["kategori"],
+            gaya_bahasa_pilih,
+            is_sudut_pandang_baru=(status_topik == "ULANG_BEDA_HARI")
         )
 
-    if res_fb.status_code == 200:
-        print(f"✅ Berhasil posting ke Facebook Page! Headline: {headline_cb}")
-        simpan_riwayat(berita_terpilih["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
-    else:
-        print(f"❌ Gagal posting ke Facebook Page: {res_fb.text}")
+        if not headline_cb or not caption_aman:
+            continue  # Coba kandidat berita berikutnya jika diblokir filter atau gagal format
+
+        caption_final = f"{caption_aman}\n\nSumber informasi: Media Nasional{random.choice(IKLAN_ROTASI)}"
+
+        if any(k in (headline_cb + " " + caption_final).lower() for k in BLACKLIST_KATA):
+            print("Konten diblokir filter keamanan UU ITE & Monetisasi, mencari berita lain...")
+            simpan_riwayat(b["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
+            continue
+
+        file_gambar = buat_poster_scroll_stopping(
+            headline_cb,
+            sumber_terpilih["kategori"],
+            sumber_terpilih["warna_aksen"],
+            prompt_animasi,
+            gaya_animasi_pilih
+        )
+
+        # Posting khusus ke Facebook Page
+        with open(file_gambar, "rb") as img_file:
+            res_fb = requests.post(
+                f"https://graph.facebook.com/v19.0/{FB_PAGE_ID}/photos",
+                data={"message": caption_final, "access_token": META_TOKEN},
+                files={"source": img_file}
+            )
+
+        if res_fb.status_code == 200:
+            print(f"✅ Berhasil posting ke Facebook Page! Headline: {headline_cb}")
+            simpan_riwayat(b["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
+            berhasil_olah = True
+            break
+        else:
+            print(f"❌ Gagal posting ke Facebook Page: {res_fb.text}")
+            exit(1)
+
+    if not berhasil_olah:
+        print("❌ Gagal mengolah berita setelah mencoba beberapa kandidat. Cek log error Gemini di atas.")
         exit(1)
