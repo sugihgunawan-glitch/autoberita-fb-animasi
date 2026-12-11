@@ -2,10 +2,11 @@ name: Autopost FB Page Animasi 5x Sehari
 
 on:
   schedule:
-    # Menit acak (17 & 43) agar terhindar dari antrean padat server GitHub
-    # 07:43, 11:17, 14:43, 18:17, 21:37 WIB
+    # Menit acak agar terhindar dari antrean padat server GitHub
+    # 07:43, 11:17, 14:43, 18:17, 21:37 WIB (WIB = UTC + 7)
     - cron: '43 0,7 * * *'
-    - cron: '17 4,11,14 * * *'
+    - cron: '17 4,11 * * *'
+    - cron: '37 14 * * *'
   workflow_dispatch:
 
 permissions:
