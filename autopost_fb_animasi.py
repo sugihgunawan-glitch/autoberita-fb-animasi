@@ -221,7 +221,7 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
     ENGLISH ANIMATION PROMPT
     """
 
-    model_daftar = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    model_daftar = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     error_terakhir = ""
 
     for nama_model in model_daftar:
@@ -230,7 +230,7 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
                 response = client.models.generate_content(model=nama_model, contents=prompt)
                 if not response or not response.text:
                     print(f"[{nama_model} #{percobaan}] Respons kosong (kemungkinan terkena filter keamanan Gemini).")
-                    break  # Lanjut ke model berikutnya atau berita berikutnya
+                    break
 
                 bagian = response.text.strip().split("===")
                 if len(bagian) >= 3:
@@ -244,10 +244,11 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
                     time.sleep(12)
                 elif "API_KEY_INVALID" in error_terakhir or "400" in error_terakhir:
                     raise Exception(f"API Key Gemini tidak valid atau bermasalah: {error_terakhir}")
+                elif "404" in error_terakhir:
+                    break
                 else:
                     time.sleep(5)
 
-    # Kembalikan None agar skrip bisa mencoba berita kandidat berikutnya tanpa langsung crash
     print(f"Melewati berita ini karena gagal diolah Gemini ({error_terakhir}).")
     return None, None, None
 
@@ -402,7 +403,7 @@ if __name__ == "__main__":
         exit(0)
 
     berhasil_olah = False
-    for b, sumber_terpilih, status_topik, gaya_lama in kandidat_berita[:6]:  # Coba maksimal 6 kandidat berita
+    for b, sumber_terpilih, status_topik, gaya_lama in kandidat_berita[:6]:
         pilihan_indeks = [i for i in range(len(GAYA_BAHASA_HARI)) if i != gaya_lama]
         gaya_index = random.choice(pilihan_indeks)
         gaya_bahasa_pilih = GAYA_BAHASA_HARI[gaya_index]
@@ -421,7 +422,7 @@ if __name__ == "__main__":
         )
 
         if not headline_cb or not caption_aman:
-            continue  # Coba kandidat berita berikutnya jika diblokir filter atau gagal format
+            continue
 
         caption_final = f"{caption_aman}\n\nSumber informasi: Media Nasional{random.choice(IKLAN_ROTASI)}"
 
