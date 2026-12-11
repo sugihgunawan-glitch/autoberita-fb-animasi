@@ -1,0 +1,44 @@
+name: Autopost FB Page Animasi 5x Sehari
+
+on:
+  schedule:
+    # 00:30, 04:00, 07:30, 11:00, 14:00 UTC = 07:30, 11:00, 14:30, 18:00, 21:00 WIB
+    - cron: '30 0,7 * * *'
+    - cron: '0 4,11,14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  autopost-fb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode repositori
+        uses: actions/checkout@v5
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Instal pustaka
+        run: pip install -r requirements.txt
+
+      - name: Jalankan Autopost FB Animasi
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+        run: python autopost_fb_animasi.py
+
+      - name: Simpan riwayat posting
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add riwayat_post.json
+          git commit -m "Update riwayat posting FB" || exit 0
+          git push
