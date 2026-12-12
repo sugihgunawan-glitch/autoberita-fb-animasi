@@ -9,6 +9,7 @@ import json
 import time
 import re
 import base64
+import subprocess
 import urllib.parse
 from io import BytesIO
 from datetime import datetime, timezone, timedelta
@@ -26,6 +27,9 @@ IG_USER_ID = os.environ.get("IG_USER_ID", "").strip()
 THREADS_USER_ID = os.environ.get("THREADS_USER_ID", "").strip()
 THREADS_TOKEN = os.environ.get("THREADS_TOKEN", "").strip()
 IMGBB_API_KEY = os.environ.get("IMGBB_API_KEY", "").strip()
+
+# Otomatis mendeteksi nama repositori dari GitHub Actions (misal: sugihgunawan-glitch/autoberita-fb-animasi)
+GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "sugihgunawan-glitch/autoberita-fb-animasi").strip()
 
 HISTORY_FILE = "riwayat_post.json"
 WIB = timezone(timedelta(hours=7))
@@ -278,14 +282,14 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
         "dramatic spotlight, high contrast, rich colors, no text, no letters, no watermark"
     )
 
-    # 1. Utama: Cloudflare Workers AI
+    # 1. Utama: Cloudflare Workers AI (Tanpa parameter num_steps agar kompatibel dengan schema terbaru)
     if CF_ACCOUNT_ID and CF_API_TOKEN:
         try:
             url_cf = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell"
             res = requests.post(
                 url_cf,
                 headers={"Authorization": f"Bearer {CF_API_TOKEN}"},
-                json={"prompt": prompt_final, "num_steps": 4},
+                json={"prompt": prompt_final},
                 timeout=35
             )
             if res.status_code == 200:
@@ -298,25 +302,7 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
         except Exception as e:
             print(f"⚠️ Cloudflare AI error: {e}")
 
-    # 2. Cadangan 1: Hugging Face Router API
-    if HF_TOKEN:
-        try:
-            url_hf = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
-            res = requests.post(
-                url_hf,
-                headers={"Authorization": f"Bearer {HF_TOKEN}"},
-                json={"inputs": prompt_final},
-                timeout=45
-            )
-            if res.status_code == 200:
-                print("✅ Gambar animasi berhasil dibuat via Hugging Face!")
-                return Image.open(BytesIO(res.content)).convert("RGB")
-            else:
-                print(f"⚠️ Hugging Face gagal ({res.status_code}): {res.text[:200]}")
-        except Exception as e:
-            print(f"⚠️ Hugging Face error: {e}")
-
-    # 3. Cadangan 2: Pollinations AI (Gratis Tanpa API Key)
+    # 2. Cadangan: Pollinations AI (Gratis Tanpa API Key)
     try:
         prompt_encoded = urllib.parse.quote(prompt_final)
         seed_acak = random.randint(1, 999999)
@@ -330,7 +316,7 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
     except Exception as e:
         print(f"⚠️ Pollinations error: {e}")
 
-    # 4. Fallback terakhir
+    # 3. Fallback terakhir
     print("⚠️ Menggunakan latar gradien cadangan.")
     return Image.new("RGB", (1080, 1350), color=(24, 34, 56))
 
@@ -393,10 +379,29 @@ def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_ani
 
 def upload_gambar_publik(file_path):
     """
-    Instagram API dan Threads API mewajibkan gambar berupa URL publik HTTPS.
-    Fungsi ini mengunggah poster sementara ke ImgBB (jika ada API key) atau Catbox.moe (gratis tanpa API key).
+    Mengunggah poster langsung ke repositori GitHub agar mendapatkan URL publik HTTPS resmi
+    yang 100% bisa diakses server Meta (Instagram & Threads) tanpa diblokir.
     """
-    # 1. Jika user mengisi IMGBB_API_KEY di GitHub Secrets
+    # 1. Utama: Push file poster ke repositori GitHub & ambil raw URL
+    try:
+        subprocess.run(["git", "config", "--local", "user.email", "action@github.com"], check=True)
+        subprocess.run(["git", "config", "--local", "user.name", "GitHub Action"], check=True)
+        subprocess.run(["git", "add", file_path], check=True)
+        subprocess.run(["git", "commit", "-m", "Update poster terbaru"], check=False)
+        push_res = subprocess.run(["git", "push"], capture_output=True, text=True)
+        if push_res.returncode == 0:
+            timestamp = int(time.time())
+            raw_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/{file_path}?t={timestamp}"
+            # Verifikasi file sudah bisa diakses publik
+            time.sleep(3)
+            cek = requests.head(raw_url, timeout=15)
+            if cek.status_code == 200:
+                print(f"✅ URL gambar publik GitHub siap: {raw_url}")
+                return raw_url
+    except Exception as e:
+        print(f"⚠️ Gagal hosting gambar via GitHub: {e}")
+
+    # 2. Cadangan: Jika user mengisi IMGBB_API_KEY di GitHub Secrets
     if IMGBB_API_KEY:
         try:
             with open(file_path, "rb") as f:
@@ -413,27 +418,12 @@ def upload_gambar_publik(file_path):
         except Exception as e:
             print(f"⚠️ Upload ImgBB gagal: {e}")
 
-    # 2. Cadangan gratis tanpa API key: Catbox.moe
-    try:
-        with open(file_path, "rb") as f:
-            res = requests.post(
-                "https://catbox.moe/user/api.php",
-                data={"reqtype": "fileupload"},
-                files={"fileToUpload": f},
-                timeout=30
-            )
-        if res.status_code == 200 and res.text.startswith("https://"):
-            return res.text.strip()
-    except Exception as e:
-        print(f"⚠️ Upload Catbox gagal: {e}")
-
     return None
 
 def posting_ke_instagram(image_url, caption):
     if not IG_USER_ID or not META_TOKEN or not image_url:
         return False
     try:
-        # Langkah 1: Buat Media Container IG
         res_container = requests.post(
             f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media",
             data={
@@ -449,10 +439,8 @@ def posting_ke_instagram(image_url, caption):
             print(f"❌ Gagal buat container Instagram: {data_c}")
             return False
 
-        # Tunggu sebentar agar server IG selesai mengunduh gambar
-        time.sleep(6)
+        time.sleep(8)
 
-        # Langkah 2: Terbitkan Media IG
         res_pub = requests.post(
             f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish",
             data={
@@ -475,7 +463,6 @@ def posting_ke_threads(image_url, caption_utama, hashtag_dinamis):
     if not THREADS_USER_ID or not THREADS_TOKEN or not image_url:
         return False
     try:
-        # Perpanjang otomatis token Threads (60 hari) agar tidak kedaluwarsa
         try:
             requests.get(
                 "https://graph.threads.net/refresh_access_token",
@@ -485,13 +472,11 @@ def posting_ke_threads(image_url, caption_utama, hashtag_dinamis):
         except Exception:
             pass
 
-        # Threads membatasi maksimal 500 karakter & hanya mendukung 1 tag topik
         tag_pertama = hashtag_dinamis.split()[0] if hashtag_dinamis else "#BeritaTerkini"
         teks_threads = f"{caption_utama}\n\n{tag_pertama}"
         if len(teks_threads) > 495:
             teks_threads = teks_threads[:490].rsplit(" ", 1)[0] + "..."
 
-        # Langkah 1: Buat Media Container Threads
         res_container = requests.post(
             f"https://graph.threads.net/v1.0/{THREADS_USER_ID}/threads",
             data={
@@ -508,9 +493,8 @@ def posting_ke_threads(image_url, caption_utama, hashtag_dinamis):
             print(f"❌ Gagal buat container Threads: {data_c}")
             return False
 
-        time.sleep(6)
+        time.sleep(8)
 
-        # Langkah 2: Terbitkan Postingan Threads
         res_pub = requests.post(
             f"https://graph.threads.net/v1.0/{THREADS_USER_ID}/threads_publish",
             data={
@@ -624,7 +608,7 @@ if __name__ == "__main__":
             print(f"✅ Berhasil posting ke Facebook Page! Headline: {headline_cb}")
             print(f"🏷️ Hashtag dinamis: {hashtag_dinamis}")
 
-            # 2. Jika IG_USER_ID atau THREADS_USER_ID sudah diisi, unggah gambar ke URL publik & posting otomatis
+            # 2. Posting ke Instagram & Threads menggunakan URL publik dari GitHub
             if IG_USER_ID or THREADS_USER_ID:
                 url_gambar_publik = upload_gambar_publik(file_gambar)
                 if url_gambar_publik:
