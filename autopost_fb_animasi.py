@@ -1,6 +1,6 @@
 import feedparser
 from google import genai
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 import textwrap
 import random
 import requests
@@ -18,8 +18,14 @@ GEMINI_KEY = os.environ.get("GEMINI_KEY", "").strip()
 CF_ACCOUNT_ID = os.environ.get("CF_ACCOUNT_ID", "").strip()
 CF_API_TOKEN = os.environ.get("CF_API_TOKEN", "").strip()
 HF_TOKEN = os.environ.get("HF_TOKEN", "").strip()
+
+# Kredensial Meta (Facebook Page, Instagram, Threads)
 FB_PAGE_ID = os.environ.get("FB_PAGE_ID", "").strip()
 META_TOKEN = os.environ.get("META_TOKEN", "").strip()
+IG_USER_ID = os.environ.get("IG_USER_ID", "").strip()
+THREADS_USER_ID = os.environ.get("THREADS_USER_ID", "").strip()
+THREADS_TOKEN = os.environ.get("THREADS_TOKEN", "").strip()
+IMGBB_API_KEY = os.environ.get("IMGBB_API_KEY", "").strip()
 
 HISTORY_FILE = "riwayat_post.json"
 WIB = timezone(timedelta(hours=7))
@@ -193,7 +199,7 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
         )
 
     prompt = f"""
-    Anda adalah kreator konten viral Facebook Page yang ahli membuat konten scroll-stopping (membuat orang berhenti scrolling), aman dari pelanggaran kebijakan monetisasi Meta (Partner Monetization Policies), serta 100% aman dari jerat UU ITE.
+    Anda adalah kreator konten viral media sosial yang ahli membuat konten scroll-stopping (membuat orang berhenti scrolling), aman dari pelanggaran kebijakan monetisasi Meta (Partner Monetization Policies), serta 100% aman dari jerat UU ITE.
 
     Kategori: {kategori}
     Judul Sumber: {judul_asli}
@@ -203,7 +209,7 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
 
     ATURAN KETAT (WAJIB DIPATUHI):
     1. HEADLINE GAMBAR (maksimal 7 kata): Buat kalimat hook/clickbait penasaran yang kuat agar orang berhenti scroll (contoh pola: "TERNYATA INI ALASAN DI BALIK...", "PUBLIK DIBUAT KAGET SOAL...", "FAKTA BARU TERUNGKAP DI BALIK..."). Dilarang mengandung fitnah, kata kasar, atau tuduhan tanpa bukti.
-    2. CAPTION FACEBOOK (110 - 150 kata):
+    2. CAPTION MEDIA SOSIAL (100 - 130 kata):
        - Gunakan bahasa Indonesia yang mengalir, menarik, dan memancing rasa ingin tahu.
        - WAJIB gunakan kata atribusi aman seperti "diduga", "menurut kabar yang beredar", "disebutkan", atau "dalam sorotan publik".
        - DILARANG keras menggunakan kata ajakan spam seperti "Like, Comment, Share sekarang!" (melanggar aturan engagement bait monetisasi Meta). Ganti dengan pertanyaan diskusi natural di akhir paragraf agar orang berkomentar secara sukarela.
@@ -212,14 +218,20 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
        - Deskripsikan adegan visual animasi dramatis dan ekspresif yang mewakili inti berita (seperti poster film animasi atau komik viral) agar orang berhenti melihat gambarnya.
        - JANGAN menggambar wajah tokoh nyata secara spesifik (gunakan siluet dramatis, karakter animasi simbolis, atau suasana kejadian agar aman hak cipta & kebijakan deepfake Meta).
        - JANGAN sertakan tulisan/teks di dalam prompt gambar.
-    4. Pisahkan ketiga hasil dengan tanda ===
+    4. HASHTAG DINAMIS (4 hingga 5 hashtag):
+       - Buat 4 sampai 5 hashtag berbahasa Indonesia yang relevan dengan topik spesifik berita di atas agar tersebar ke pengguna yang tertarik pada topik tersebut.
+       - Gabungkan 2 hashtag tren umum (seperti #BeritaTerkini #ViralIndonesia) dengan 2-3 hashtag spesifik sesuai kata kunci berita.
+       - Tulis sejajar dipisahkan spasi dalam satu baris.
+    5. Pisahkan keempat hasil dengan tanda ===
 
     Format Output:
     HEADLINE GAMBAR
     ===
-    CAPTION FACEBOOK
+    CAPTION MEDIA SOSIAL
     ===
     ENGLISH ANIMATION PROMPT
+    ===
+    HASHTAG DINAMIS
     """
 
     model_daftar = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
@@ -234,8 +246,15 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
                     break
 
                 bagian = response.text.strip().split("===")
-                if len(bagian) >= 3:
-                    return bagian[0].strip(), bagian[1].strip(), bagian[2].strip()
+                if len(bagian) >= 4:
+                    headline = bagian[0].strip()
+                    caption = bagian[1].strip()
+                    prompt_img = bagian[2].strip()
+                    hashtag_list = re.findall(r'#[A-Za-z0-9_]+', bagian[3].strip())
+                    hashtag_final = " ".join(hashtag_list[:5]) if hashtag_list else "#BeritaTerkini #ViralIndonesia #KabarHariIni #TrendingIndonesia"
+                    return headline, caption, prompt_img, hashtag_final
+                elif len(bagian) == 3:
+                    return bagian[0].strip(), bagian[1].strip(), bagian[2].strip(), "#BeritaTerkini #ViralIndonesia #KabarHariIni #TrendingIndonesia"
                 else:
                     print(f"[{nama_model} #{percobaan}] Format output tidak sesuai pemisah '==='.")
             except Exception as e:
@@ -251,7 +270,7 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
                     time.sleep(5)
 
     print(f"Melewati berita ini karena gagal diolah Gemini ({error_terakhir}).")
-    return None, None, None
+    return None, None, None, None
 
 def generate_gambar_animasi(prompt_inggris, gaya_animasi):
     prompt_final = (
@@ -279,7 +298,7 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
         except Exception as e:
             print(f"⚠️ Cloudflare AI error: {e}")
 
-    # 2. Cadangan 1: Hugging Face Router API (Endpoint Baru)
+    # 2. Cadangan 1: Hugging Face Router API
     if HF_TOKEN:
         try:
             url_hf = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
@@ -311,15 +330,14 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
     except Exception as e:
         print(f"⚠️ Pollinations error: {e}")
 
-    # 4. Fallback terakhir jika semua server sedang down
+    # 4. Fallback terakhir
     print("⚠️ Menggunakan latar gradien cadangan.")
     return Image.new("RGB", (1080, 1350), color=(24, 34, 56))
 
 def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_animasi, gaya_animasi, output_file="hasil_fb.jpg"):
-    LEBAR, TINGGI = 1080, 1350  # Rasio 4:5 (Mengambil area layar maksimal di Feed HP Facebook)
+    LEBAR, TINGGI = 1080, 1350  # Rasio 4:5 (Ideal untuk FB, IG, dan Threads)
     img = generate_gambar_animasi(prompt_animasi, gaya_animasi).resize((LEBAR, TINGGI))
 
-    # Buat gradasi gelap hanya di bagian bawah (45% area bawah) agar ilustrasi animasi di atas tetap cerah & mencolok!
     gradasi = Image.new("RGBA", (LEBAR, TINGGI), (0, 0, 0, 0))
     draw_grad = ImageDraw.Draw(gradasi)
     mulai_y = int(TINGGI * 0.42)
@@ -335,19 +353,19 @@ def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_ani
         font_badge = ImageFont.truetype("font.ttf", 28)
         font_judul = ImageFont.truetype("font.ttf", 60)
         font_wm = ImageFont.truetype("font.ttf", 26)
-    except:
+    except Exception:
         font_badge = ImageFont.load_default()
         font_judul = ImageFont.load_default()
         font_wm = ImageFont.load_default()
 
-    # Badge Kategori di Pojok Kiri Atas (Mencolok saat orang scroll)
+    # Badge Kategori
     badge_teks = f"🔥 {kategori}"
     bbox_b = draw.textbbox((0, 0), badge_teks, font=font_badge)
     w_b = bbox_b[2] - bbox_b[0]
     draw.rectangle([60, 60, 60 + w_b + 40, 118], fill=warna_aksen)
     draw.text((80, 72), badge_teks, font=font_badge, fill=(255, 255, 255))
 
-    # Teks Clickbait di Bagian Bawah (Rata Tengah, Kontras Tinggi Putih + Kuning Emas)
+    # Teks Clickbait
     baris_teks = textwrap.wrap(headline_teks.upper(), width=20)
     tinggi_baris = 76
     total_tinggi = len(baris_teks) * tinggi_baris
@@ -362,7 +380,7 @@ def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_ani
         draw.text((x_tengah, y_teks), baris, font=font_judul, fill=warna_teks)
         y_teks += tinggi_baris
 
-    # Garis & Watermark Halaman di Bawah
+    # Garis & Watermark
     x_garis = (LEBAR - 200) // 2
     draw.rectangle([x_garis, TINGGI - 105, x_garis + 200, TINGGI - 98], fill=warna_aksen)
     wm_teks = "OBROLAN NETIZEN • SOROTAN HARI INI"
@@ -373,6 +391,144 @@ def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_ani
     img.save(output_file, quality=95)
     return output_file
 
+def upload_gambar_publik(file_path):
+    """
+    Instagram API dan Threads API mewajibkan gambar berupa URL publik HTTPS.
+    Fungsi ini mengunggah poster sementara ke ImgBB (jika ada API key) atau Catbox.moe (gratis tanpa API key).
+    """
+    # 1. Jika user mengisi IMGBB_API_KEY di GitHub Secrets
+    if IMGBB_API_KEY:
+        try:
+            with open(file_path, "rb") as f:
+                b64_img = base64.b64encode(f.read()).decode("utf-8")
+            res = requests.post(
+                "https://api.imgbb.com/1/upload",
+                data={"key": IMGBB_API_KEY, "image": b64_img, "expiration": 600},
+                timeout=30
+            )
+            if res.status_code == 200:
+                url = res.json().get("data", {}).get("url")
+                if url:
+                    return url
+        except Exception as e:
+            print(f"⚠️ Upload ImgBB gagal: {e}")
+
+    # 2. Cadangan gratis tanpa API key: Catbox.moe
+    try:
+        with open(file_path, "rb") as f:
+            res = requests.post(
+                "https://catbox.moe/user/api.php",
+                data={"reqtype": "fileupload"},
+                files={"fileToUpload": f},
+                timeout=30
+            )
+        if res.status_code == 200 and res.text.startswith("https://"):
+            return res.text.strip()
+    except Exception as e:
+        print(f"⚠️ Upload Catbox gagal: {e}")
+
+    return None
+
+def posting_ke_instagram(image_url, caption):
+    if not IG_USER_ID or not META_TOKEN or not image_url:
+        return False
+    try:
+        # Langkah 1: Buat Media Container IG
+        res_container = requests.post(
+            f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media",
+            data={
+                "image_url": image_url,
+                "caption": caption[:2200],
+                "access_token": META_TOKEN
+            },
+            timeout=30
+        )
+        data_c = res_container.json()
+        creation_id = data_c.get("id")
+        if not creation_id:
+            print(f"❌ Gagal buat container Instagram: {data_c}")
+            return False
+
+        # Tunggu sebentar agar server IG selesai mengunduh gambar
+        time.sleep(6)
+
+        # Langkah 2: Terbitkan Media IG
+        res_pub = requests.post(
+            f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish",
+            data={
+                "creation_id": creation_id,
+                "access_token": META_TOKEN
+            },
+            timeout=30
+        )
+        if res_pub.status_code == 200:
+            print("✅ Berhasil posting ke Instagram!")
+            return True
+        else:
+            print(f"❌ Gagal publish Instagram: {res_pub.text}")
+            return False
+    except Exception as e:
+        print(f"❌ Error Instagram API: {e}")
+        return False
+
+def posting_ke_threads(image_url, caption_utama, hashtag_dinamis):
+    if not THREADS_USER_ID or not THREADS_TOKEN or not image_url:
+        return False
+    try:
+        # Perpanjang otomatis token Threads (60 hari) agar tidak kedaluwarsa
+        try:
+            requests.get(
+                "https://graph.threads.net/refresh_access_token",
+                params={"grant_type": "th_refresh_token", "access_token": THREADS_TOKEN},
+                timeout=15
+            )
+        except Exception:
+            pass
+
+        # Threads membatasi maksimal 500 karakter & hanya mendukung 1 tag topik
+        tag_pertama = hashtag_dinamis.split()[0] if hashtag_dinamis else "#BeritaTerkini"
+        teks_threads = f"{caption_utama}\n\n{tag_pertama}"
+        if len(teks_threads) > 495:
+            teks_threads = teks_threads[:490].rsplit(" ", 1)[0] + "..."
+
+        # Langkah 1: Buat Media Container Threads
+        res_container = requests.post(
+            f"https://graph.threads.net/v1.0/{THREADS_USER_ID}/threads",
+            data={
+                "media_type": "IMAGE",
+                "image_url": image_url,
+                "text": teks_threads,
+                "access_token": THREADS_TOKEN
+            },
+            timeout=30
+        )
+        data_c = res_container.json()
+        creation_id = data_c.get("id")
+        if not creation_id:
+            print(f"❌ Gagal buat container Threads: {data_c}")
+            return False
+
+        time.sleep(6)
+
+        # Langkah 2: Terbitkan Postingan Threads
+        res_pub = requests.post(
+            f"https://graph.threads.net/v1.0/{THREADS_USER_ID}/threads_publish",
+            data={
+                "creation_id": creation_id,
+                "access_token": THREADS_TOKEN
+            },
+            timeout=30
+        )
+        if res_pub.status_code == 200:
+            print("✅ Berhasil posting ke Threads!")
+            return True
+        else:
+            print(f"❌ Gagal publish Threads: {res_pub.text}")
+            return False
+    except Exception as e:
+        print(f"❌ Error Threads API: {e}")
+        return False
+
 if __name__ == "__main__":
     if not GEMINI_KEY or not FB_PAGE_ID or not META_TOKEN:
         print("Error: GEMINI_KEY, FB_PAGE_ID, atau META_TOKEN belum diisi di GitHub Secrets.")
@@ -382,7 +538,6 @@ if __name__ == "__main__":
     hari_ini_str = sekarang.strftime("%Y-%m-%d")
     riwayat = muat_riwayat()
 
-    # Tentukan kategori sumber yang BELUM dipakai hari ini
     kategori_terpakai_hari_ini = [
         r.get("kategori") for r in riwayat if isinstance(r, dict) and r.get("tanggal") == hari_ini_str
     ]
@@ -393,7 +548,6 @@ if __name__ == "__main__":
     random.shuffle(kandidat_sumber)
 
     kandidat_berita = []
-    # Kumpulkan daftar berita BARU terlebih dahulu
     for sumber in kandidat_sumber:
         daftar = ambil_berita(sumber["rss"])
         for b in daftar:
@@ -403,7 +557,6 @@ if __name__ == "__main__":
             if status == "BARU":
                 kandidat_berita.append((b, sumber, "BARU", -1))
 
-    # Tambahkan kandidat ULANG_BEDA_HARI sebagai cadangan
     for sumber in kandidat_sumber:
         daftar = ambil_berita(sumber["rss"])
         for b in daftar:
@@ -427,7 +580,7 @@ if __name__ == "__main__":
         print(f"[{hari_ini_str}] Kategori: {sumber_terpilih['kategori']} | Status: {status_topik} | Gaya #{gaya_index}")
         print(f"Mengolah berita: {b['judul']}")
 
-        headline_cb, caption_aman, prompt_animasi = olah_konten_monetisasi(
+        headline_cb, caption_aman, prompt_animasi, hashtag_dinamis = olah_konten_monetisasi(
             GEMINI_KEY,
             b["judul"],
             b["ringkasan"],
@@ -439,7 +592,12 @@ if __name__ == "__main__":
         if not headline_cb or not caption_aman:
             continue
 
-        caption_final = f"{caption_aman}\n\nSumber informasi: Media Nasional{random.choice(IKLAN_ROTASI)}"
+        caption_final = (
+            f"{caption_aman}\n\n"
+            f"Sumber informasi: Media Nasional"
+            f"{random.choice(IKLAN_ROTASI)}\n\n"
+            f"{hashtag_dinamis}"
+        )
 
         if any(k in (headline_cb + " " + caption_final).lower() for k in BLACKLIST_KATA):
             print("Konten diblokir filter keamanan UU ITE & Monetisasi, mencari berita lain...")
@@ -454,16 +612,29 @@ if __name__ == "__main__":
             gaya_animasi_pilih
         )
 
-        # Posting khusus ke Facebook Page
+        # 1. Posting ke Facebook Page
         with open(file_gambar, "rb") as img_file:
             res_fb = requests.post(
-                f"https://graph.facebook.com/v19.0/{FB_PAGE_ID}/photos",
+                f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
                 data={"message": caption_final, "access_token": META_TOKEN},
                 files={"source": img_file}
             )
 
         if res_fb.status_code == 200:
             print(f"✅ Berhasil posting ke Facebook Page! Headline: {headline_cb}")
+            print(f"🏷️ Hashtag dinamis: {hashtag_dinamis}")
+
+            # 2. Jika IG_USER_ID atau THREADS_USER_ID sudah diisi, unggah gambar ke URL publik & posting otomatis
+            if IG_USER_ID or THREADS_USER_ID:
+                url_gambar_publik = upload_gambar_publik(file_gambar)
+                if url_gambar_publik:
+                    if IG_USER_ID:
+                        posting_ke_instagram(url_gambar_publik, caption_final)
+                    if THREADS_USER_ID:
+                        posting_ke_threads(url_gambar_publik, caption_aman, hashtag_dinamis)
+                else:
+                    print("⚠️ Gagal mendapatkan URL gambar publik untuk IG/Threads.")
+
             simpan_riwayat(b["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
             berhasil_olah = True
             break
