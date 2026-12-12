@@ -35,6 +35,10 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           META_TOKEN: ${{ secrets.META_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          IMGBB_API_KEY: ${{ secrets.IMGBB_API_KEY }}
         run: python autopost_fb_animasi.py
 
       - name: Simpan riwayat posting
