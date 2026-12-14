@@ -120,8 +120,10 @@ GAYA_ANIMASI_HARI = [
     "stylized 3D clay and cel-shaded animation render, eye-catching composition, vibrant contrast"
 ]
 
+
 def waktu_wib_sekarang():
     return datetime.now(WIB)
+
 
 def ekstrak_kata_kunci(teks):
     if not isinstance(teks, str):
@@ -129,6 +131,7 @@ def ekstrak_kata_kunci(teks):
     teks_bersih = teks.split(" - ")[0].lower()
     kata_list = re.findall(r'\b[a-z0-9]{3,}\b', teks_bersih)
     return {k for k in kata_list if k not in STOPWORDS}
+
 
 def muat_riwayat():
     if os.path.exists(HISTORY_FILE):
@@ -139,6 +142,7 @@ def muat_riwayat():
         except Exception:
             pass
     return []
+
 
 def simpan_riwayat(judul_asli, judul_ai, kategori, tanggal_str, gaya_index):
     riwayat = muat_riwayat()
@@ -151,6 +155,7 @@ def simpan_riwayat(judul_asli, judul_ai, kategori, tanggal_str, gaya_index):
     })
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(riwayat[-150:], f, indent=4, ensure_ascii=False)
+
 
 def cek_status_topik(judul_kandidat, riwayat, hari_ini_str):
     kata_baru = ekstrak_kata_kunci(judul_kandidat)
@@ -188,6 +193,7 @@ def cek_status_topik(judul_kandidat, riwayat, hari_ini_str):
 
     return status_ditemukan, gaya_sebelumnya
 
+
 def ambil_berita(url_rss):
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
     try:
@@ -197,6 +203,7 @@ def ambil_berita(url_rss):
     except Exception as e:
         print(f"Gagal ambil RSS: {e}")
         return []
+
 
 def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa, is_sudut_pandang_baru=False):
     client = genai.Client(api_key=api_key)
@@ -284,6 +291,7 @@ def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa,
     print(f"Melewati berita ini karena gagal diolah Gemini ({error_terakhir}).")
     return None, None, None, None, None
 
+
 def generate_gambar_animasi(prompt_inggris, gaya_animasi):
     prompt_final = (
         f"{prompt_inggris}, {gaya_animasi}, eye-catching viral social media thumbnail art, "
@@ -324,6 +332,7 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
 
     print("⚠️ Menggunakan latar gradien cadangan.")
     return Image.new("RGB", (1080, 1350), color=(24, 34, 56))
+
 
 def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_animasi, gaya_animasi, output_file="hasil_fb.jpg"):
     LEBAR, TINGGI = 1080, 1350
@@ -379,6 +388,7 @@ def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_ani
     img.save(output_file, quality=95)
     return output_file
 
+
 def upload_gambar_publik(file_path):
     try:
         subprocess.run(["git", "config", "--local", "user.email", "action@github.com"], check=True)
@@ -415,8 +425,9 @@ def upload_gambar_publik(file_path):
 
     return None
 
+
 def posting_ke_facebook_dengan_retry(file_gambar, caption_final, url_gambar_publik=None):
-    """Mengirim postingan ke Facebook Page dengan auto-retry 3x jika server Meta mengalami error sementara (code 2)."""
+    """Mengirim postingan ke Facebook Page dengan auto-retry 3x jika server Meta mengalami error sementara."""
     for percobaan in range(1, 4):
         try:
             with open(file_gambar, "rb") as img_file:
@@ -442,7 +453,6 @@ def posting_ke_facebook_dengan_retry(file_gambar, caption_final, url_gambar_publ
                 print("⏳ Server Meta sibuk sementara, mencoba ulang dalam 15 detik...")
                 time.sleep(15)
             else:
-                # Cadangan terakhir: kirim via parameter url jika upload binary terus gagal sementara
                 if url_gambar_publik:
                     print("🔄 Mencoba posting FB menggunakan URL gambar publik...")
                     res_url = requests.post(
@@ -460,6 +470,7 @@ def posting_ke_facebook_dengan_retry(file_gambar, caption_final, url_gambar_publ
             else:
                 return False, str(e)
     return False, "Gagal setelah 3x percobaan"
+
 
 def posting_ke_instagram(image_url, caption):
     if not IG_USER_ID or not META_TOKEN or not image_url:
@@ -502,6 +513,7 @@ def posting_ke_instagram(image_url, caption):
             print(f"❌ Error Instagram API (#{percobaan}): {e}")
             time.sleep(10)
     return False
+
 
 def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
     if not THREADS_USER_ID or not THREADS_TOKEN or not image_url:
@@ -591,6 +603,7 @@ def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
         print(f"❌ Error Threads API: {e}")
         return False
 
+
 if __name__ == "__main__":
     if not GEMINI_KEY or not FB_PAGE_ID or not META_TOKEN:
         print("Error: GEMINI_KEY, FB_PAGE_ID, atau META_TOKEN belum diisi di GitHub Secrets.")
@@ -642,4 +655,66 @@ if __name__ == "__main__":
         print(f"[{hari_ini_str}] Kategori: {sumber_terpilih['kategori']} | Status: {status_topik} | Gaya #{gaya_index}")
         print(f"Mengolah berita: {b['judul']}")
 
-        headline_cb, caption_fb_ig, caption_threads, prompt_animasi, hashtag_dinamis = olah
+        headline_cb, caption_fb_ig, caption_threads, prompt_animasi, hashtag_dinamis = olah_konten_monetisasi(
+            GEMINI_KEY,
+            b["judul"],
+            b["ringkasan"],
+            sumber_terpilih["kategori"],
+            gaya_bahasa_pilih,
+            is_sudut_pandang_baru=(status_topik == "ULANG_BEDA_HARI")
+        )
+
+        if not headline_cb or not caption_fb_ig:
+            continue
+
+        caption_final = (
+            f"{caption_fb_ig}\n\n"
+            f"Sumber informasi: Media Nasional"
+            f"{random.choice(IKLAN_ROTASI)}\n\n"
+            f"{hashtag_dinamis}"
+        )
+
+        if any(k in (headline_cb + " " + caption_final + " " + caption_threads).lower() for k in BLACKLIST_KATA):
+            print("Konten diblokir filter keamanan UU ITE & Monetisasi, mencari berita lain...")
+            simpan_riwayat(b["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
+            continue
+
+        file_gambar = buat_poster_scroll_stopping(
+            headline_cb,
+            sumber_terpilih["kategori"],
+            sumber_terpilih["warna_aksen"],
+            prompt_animasi,
+            gaya_animasi_pilih
+        )
+
+        # Unggah gambar publik lebih dulu agar bisa dipakai bersama oleh FB (cadangan), IG, dan Threads
+        url_gambar_publik = None
+        if IG_USER_ID or THREADS_USER_ID:
+            url_gambar_publik = upload_gambar_publik(file_gambar)
+
+        # 1. Posting ke Facebook Page (dengan auto-retry 3x jika server Meta transient error)
+        sukses_fb, err_fb = posting_ke_facebook_dengan_retry(file_gambar, caption_final, url_gambar_publik)
+
+        if sukses_fb:
+            print(f"✅ Berhasil posting ke Facebook Page! Headline: {headline_cb}")
+            print(f"🏷️ Hashtag dinamis: {hashtag_dinamis}")
+
+            # 2. Posting ke Instagram & Threads
+            if url_gambar_publik:
+                if IG_USER_ID:
+                    posting_ke_instagram(url_gambar_publik, caption_final)
+                if THREADS_USER_ID:
+                    posting_ke_threads(url_gambar_publik, caption_threads, hashtag_dinamis)
+            elif IG_USER_ID or THREADS_USER_ID:
+                print("⚠️ Gagal mendapatkan URL gambar publik untuk IG/Threads.")
+
+            simpan_riwayat(b["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
+            berhasil_olah = True
+            break
+        else:
+            print(f"❌ Gagal posting ke Facebook Page setelah percobaan ulang: {err_fb}")
+            exit(1)
+
+    if not berhasil_olah:
+        print("❌ Gagal mengolah berita setelah mencoba beberapa kandidat. Cek log error Gemini di atas.")
+        exit(1)
