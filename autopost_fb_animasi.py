@@ -80,27 +80,32 @@ IKLAN_THREADS_REPLY = [
 SUMBER_BERITA_HARIAN = [
     {
         "kategori": "POLITIK & KEBIJAKAN",
-        "rss": "https://news.google.com/rss/search?q=politik+nasional+kebijakan+pemerintah+when:2d&hl=id&gl=ID&ceid=ID:id",
+        "rss": "https://news.google.com/rss/search?q=politik+nasional+pemerintah&hl=id&gl=ID&ceid=ID:id",
+        "fallback_rss": "https://news.google.com/rss/headlines/section/topic/NATION.id_id/Indonesia?hl=id&gl=ID&ceid=ID:id",
         "warna_aksen": (220, 38, 38)
     },
     {
         "kategori": "GOSIP & SELEB VIRAL",
-        "rss": "https://news.google.com/rss/search?q=gosip+artis+selebriti+viral+when:2d&hl=id&gl=ID&ceid=ID:id",
+        "rss": "https://news.google.com/rss/search?q=artis+selebriti+viral&hl=id&gl=ID&ceid=ID:id",
+        "fallback_rss": "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT.id_id/Hiburan?hl=id&gl=ID&ceid=ID:id",
         "warna_aksen": (219, 39, 119)
     },
     {
         "kategori": "HEBOH WARGANET",
-        "rss": "https://news.google.com/rss/search?q=viral+media+sosial+netizen+when:2d&hl=id&gl=ID&ceid=ID:id",
+        "rss": "https://news.google.com/rss/search?q=viral+media+sosial+netizen&hl=id&gl=ID&ceid=ID:id",
+        "fallback_rss": "https://news.google.com/rss?hl=id&gl=ID&ceid=ID:id",
         "warna_aksen": (234, 88, 12)
     },
     {
         "kategori": "SOROTAN PUBLIK",
-        "rss": "https://news.google.com/rss/search?q=sorotan+publik+kontroversi+trending+when:2d&hl=id&gl=ID&ceid=ID:id",
+        "rss": "https://news.google.com/rss/search?q=sorotan+publik+trending&hl=id&gl=ID&ceid=ID:id",
+        "fallback_rss": "https://news.google.com/rss?hl=id&gl=ID&ceid=ID:id",
         "warna_aksen": (37, 99, 235)
     },
     {
         "kategori": "TRENDING HIBURAN & TOKOH",
-        "rss": "https://news.google.com/rss/search?q=trending+hiburan+tokoh+publik+when:2d&hl=id&gl=ID&ceid=ID:id",
+        "rss": "https://news.google.com/rss/search?q=hiburan+tokoh+publik&hl=id&gl=ID&ceid=ID:id",
+        "fallback_rss": "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT.id_id/Hiburan?hl=id&gl=ID&ceid=ID:id",
         "warna_aksen": (13, 148, 136)
     }
 ]
@@ -179,7 +184,7 @@ def cek_status_topik(judul_kandidat, riwayat, hari_ini_str):
                 kata_lama = ekstrak_kata_kunci(pembanding)
                 if kata_lama:
                     irisan = kata_baru.intersection(kata_lama)
-                    if len(irisan) / min(len(kata_baru), len(kata_lama)) >= 0.42:
+                    if len(irisan) / min(len(kata_baru), len(kata_lama)) >= 0.45:
                         sama = True
                         break
 
@@ -193,15 +198,26 @@ def cek_status_topik(judul_kandidat, riwayat, hari_ini_str):
     return status_ditemukan, gaya_sebelumnya
 
 
-def ambil_berita(url_rss):
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-    try:
-        res = requests.get(url_rss, headers=headers, timeout=15)
-        feed = feedparser.parse(res.content)
-        return [{"judul": str(e.title), "ringkasan": str(e.get("summary", e.title))} for e in feed.entries[:25]]
-    except Exception as e:
-        print(f"Gagal ambil RSS: {e}")
-        return []
+def ambil_berita(url_rss, fallback_rss=None):
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+        "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7"
+    }
+    daftar_url = [url_rss]
+    if fallback_rss:
+        daftar_url.append(fallback_rss)
+    daftar_url.append("https://news.google.com/rss?hl=id&gl=ID&ceid=ID:id")
+
+    for u in daftar_url:
+        try:
+            res = requests.get(u, headers=headers, timeout=15)
+            feed = feedparser.parse(res.content)
+            if feed.entries:
+                return [{"judul": str(e.title), "ringkasan": str(e.get("summary", e.title))} for e in feed.entries[:30]]
+        except Exception as e:
+            print(f"Gagal ambil RSS ({u[:45]}...): {e}")
+    return []
 
 
 def olah_konten_monetisasi(api_key, judul_asli, isi_asli, kategori, gaya_bahasa, is_sudut_pandang_baru=False):
@@ -334,7 +350,6 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
 
 
 def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_animasi, gaya_animasi):
-    # Hapus file poster lama agar repositori tetap bersih
     for old_file in glob.glob("poster_*.jpg") + ["hasil_fb.jpg"]:
         if os.path.exists(old_file):
             try:
@@ -342,7 +357,6 @@ def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_ani
             except Exception:
                 pass
 
-    # Nama file unik berakhiran .jpg tanpa query string ?t= agar 100% diterima Instagram API
     output_file = f"poster_{int(time.time())}.jpg"
     LEBAR, TINGGI = 1080, 1350
     img = generate_gambar_animasi(prompt_animasi, gaya_animasi).resize((LEBAR, TINGGI))
@@ -406,7 +420,6 @@ def upload_gambar_publik(file_path):
         subprocess.run(["git", "commit", "-m", "Update poster terbaru"], check=False)
         push_res = subprocess.run(["git", "push"], capture_output=True, text=True)
         if push_res.returncode == 0:
-            # URL bersih berakhiran .jpg tanpa parameter ?t= agar dikenali server Instagram
             raw_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/{file_path}"
             time.sleep(3)
             cek = requests.head(raw_url, timeout=15)
@@ -436,11 +449,9 @@ def upload_gambar_publik(file_path):
 
 
 def posting_ke_facebook(file_gambar, caption_bersih, url_gambar_publik=None):
-    """Mengirim postingan ke Facebook Page (prioritas via URL publik karena jauh lebih cepat & stabil)."""
     post_id = None
     err_terakhir = ""
 
-    # 1. Utama: Kirim via URL gambar publik
     if url_gambar_publik:
         for percobaan in range(1, 3):
             try:
@@ -460,7 +471,6 @@ def posting_ke_facebook(file_gambar, caption_bersih, url_gambar_publik=None):
                 err_terakhir = str(e)
                 time.sleep(8)
 
-    # 2. Cadangan: Upload file langsung jika cara URL gagal
     if not post_id:
         try:
             with open(file_gambar, "rb") as img_file:
@@ -517,7 +527,6 @@ def posting_ke_instagram(image_url, caption):
                 time.sleep(10)
                 continue
 
-            # Tunggu proses download & validasi gambar oleh server Instagram
             time.sleep(10)
 
             res_pub = requests.post(
@@ -648,23 +657,24 @@ if __name__ == "__main__":
     random.shuffle(kandidat_sumber)
 
     kandidat_berita = []
-    for sumber in kandidat_sumber:
-        daftar = ambil_berita(sumber["rss"])
+    # Cari berita dari sumber prioritas terlebih dahulu, jika kosong baru cek semua sumber
+    daftar_sumber_cek = kandidat_sumber + [s for s in SUMBER_BERITA_HARIAN if s not in kandidat_sumber]
+
+    for sumber in daftar_sumber_cek:
+        daftar = ambil_berita(sumber["rss"], sumber.get("fallback_rss"))
         for b in daftar:
             if any(k in b["judul"].lower() for k in BLACKLIST_KATA):
                 continue
             status, g_lama = cek_status_topik(b["judul"], riwayat, hari_ini_str)
             if status == "BARU":
                 kandidat_berita.append((b, sumber, "BARU", -1))
-
-    for sumber in kandidat_sumber:
-        daftar = ambil_berita(sumber["rss"])
-        for b in daftar:
-            if any(k in b["judul"].lower() for k in BLACKLIST_KATA):
-                continue
-            status, g_lama = cek_status_topik(b["judul"], riwayat, hari_ini_str)
-            if status == "ULANG_BEDA_HARI":
+            elif status == "ULANG_BEDA_HARI":
                 kandidat_berita.append((b, sumber, "ULANG_BEDA_HARI", g_lama))
+        if len(kandidat_berita) >= 8:
+            break
+
+    # Urutkan agar berita BARU selalu diprioritaskan di atas ULANG_BEDA_HARI
+    kandidat_berita.sort(key=lambda x: 0 if x[2] == "BARU" else 1)
 
     if not kandidat_berita:
         print("Tidak ada kandidat berita yang memenuhi syarat saat ini.")
