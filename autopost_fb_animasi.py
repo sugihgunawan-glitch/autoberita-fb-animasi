@@ -5,6 +5,7 @@ import textwrap
 import random
 import requests
 import os
+import glob
 import json
 import time
 import re
@@ -332,7 +333,17 @@ def generate_gambar_animasi(prompt_inggris, gaya_animasi):
     return Image.new("RGB", (1080, 1350), color=(24, 34, 56))
 
 
-def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_animasi, gaya_animasi, output_file="hasil_fb.jpg"):
+def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_animasi, gaya_animasi):
+    # Hapus file poster lama agar repositori tetap bersih
+    for old_file in glob.glob("poster_*.jpg") + ["hasil_fb.jpg"]:
+        if os.path.exists(old_file):
+            try:
+                os.remove(old_file)
+            except Exception:
+                pass
+
+    # Nama file unik berakhiran .jpg tanpa query string ?t= agar 100% diterima Instagram API
+    output_file = f"poster_{int(time.time())}.jpg"
     LEBAR, TINGGI = 1080, 1350
     img = generate_gambar_animasi(prompt_animasi, gaya_animasi).resize((LEBAR, TINGGI))
 
@@ -383,7 +394,7 @@ def buat_poster_scroll_stopping(headline_teks, kategori, warna_aksen, prompt_ani
     x_wm = (LEBAR - (bbox_wm[2] - bbox_wm[0])) // 2
     draw.text((x_wm, TINGGI - 80), wm_teks, font=font_wm, fill=(220, 220, 220))
 
-    img.save(output_file, quality=95)
+    img.save(output_file, format="JPEG", quality=92, optimize=True)
     return output_file
 
 
@@ -391,12 +402,12 @@ def upload_gambar_publik(file_path):
     try:
         subprocess.run(["git", "config", "--local", "user.email", "action@github.com"], check=True)
         subprocess.run(["git", "config", "--local", "user.name", "GitHub Action"], check=True)
-        subprocess.run(["git", "add", file_path], check=True)
+        subprocess.run(["git", "add", "-A"], check=True)
         subprocess.run(["git", "commit", "-m", "Update poster terbaru"], check=False)
         push_res = subprocess.run(["git", "push"], capture_output=True, text=True)
         if push_res.returncode == 0:
-            timestamp = int(time.time())
-            raw_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/{file_path}?t={timestamp}"
+            # URL bersih berakhiran .jpg tanpa parameter ?t= agar dikenali server Instagram
+            raw_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/{file_path}"
             time.sleep(3)
             cek = requests.head(raw_url, timeout=15)
             if cek.status_code == 200:
@@ -424,47 +435,48 @@ def upload_gambar_publik(file_path):
     return None
 
 
-def posting_ke_facebook_dengan_retry(file_gambar, caption_bersih, url_gambar_publik=None):
-    """Mengirim postingan ke Facebook Page tanpa nomor WA di caption utama, lalu menaruh promo di komentar pertama."""
+def posting_ke_facebook(file_gambar, caption_bersih, url_gambar_publik=None):
+    """Mengirim postingan ke Facebook Page (prioritas via URL publik karena jauh lebih cepat & stabil)."""
     post_id = None
     err_terakhir = ""
 
-    for percobaan in range(1, 4):
+    # 1. Utama: Kirim via URL gambar publik
+    if url_gambar_publik:
+        for percobaan in range(1, 3):
+            try:
+                res_url = requests.post(
+                    f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
+                    data={"url": url_gambar_publik, "message": caption_bersih, "access_token": META_TOKEN},
+                    timeout=35
+                )
+                if res_url.status_code == 200:
+                    data_fb = res_url.json()
+                    post_id = data_fb.get("post_id") or data_fb.get("id")
+                    break
+                err_terakhir = res_url.text
+                print(f"⚠️ Percobaan FB URL #{percobaan} gagal ({res_url.status_code}): {err_terakhir}")
+                time.sleep(8)
+            except Exception as e:
+                err_terakhir = str(e)
+                time.sleep(8)
+
+    # 2. Cadangan: Upload file langsung jika cara URL gagal
+    if not post_id:
         try:
             with open(file_gambar, "rb") as img_file:
                 res_fb = requests.post(
                     f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
                     data={"message": caption_bersih, "access_token": META_TOKEN},
                     files={"source": img_file},
-                    timeout=45
+                    timeout=35
                 )
             if res_fb.status_code == 200:
                 data_fb = res_fb.json()
                 post_id = data_fb.get("post_id") or data_fb.get("id")
-                break
-
-            err_terakhir = res_fb.text
-            print(f"⚠️ Percobaan FB #{percobaan} gagal ({res_fb.status_code}): {err_terakhir}")
-            if percobaan < 3:
-                time.sleep(10)
+            else:
+                err_terakhir = res_fb.text
         except Exception as e:
             err_terakhir = str(e)
-            print(f"⚠️ Error koneksi FB #{percobaan}: {err_terakhir}")
-            if percobaan < 3:
-                time.sleep(10)
-
-    if not post_id and url_gambar_publik:
-        print("🔄 Mencoba posting FB menggunakan URL gambar publik...")
-        res_url = requests.post(
-            f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
-            data={"url": url_gambar_publik, "message": caption_bersih, "access_token": META_TOKEN},
-            timeout=45
-        )
-        if res_url.status_code == 200:
-            data_fb = res_url.json()
-            post_id = data_fb.get("post_id") or data_fb.get("id")
-        else:
-            err_terakhir = res_url.text
 
     if post_id:
         try:
@@ -496,7 +508,7 @@ def posting_ke_instagram(image_url, caption):
                     "caption": caption[:2200],
                     "access_token": META_TOKEN
                 },
-                timeout=30
+                timeout=35
             )
             data_c = res_container.json()
             creation_id = data_c.get("id")
@@ -505,7 +517,8 @@ def posting_ke_instagram(image_url, caption):
                 time.sleep(10)
                 continue
 
-            time.sleep(8)
+            # Tunggu proses download & validasi gambar oleh server Instagram
+            time.sleep(10)
 
             res_pub = requests.post(
                 f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish",
@@ -513,7 +526,7 @@ def posting_ke_instagram(image_url, caption):
                     "creation_id": creation_id,
                     "access_token": META_TOKEN
                 },
-                timeout=30
+                timeout=35
             )
             if res_pub.status_code == 200:
                 print("✅ Berhasil posting ke Instagram!")
@@ -559,7 +572,7 @@ def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
                 "text": teks_threads,
                 "access_token": THREADS_TOKEN
             },
-            timeout=30
+            timeout=45
         )
         creation_id = res_container.json().get("id")
         if not creation_id:
@@ -574,7 +587,7 @@ def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
                 "creation_id": creation_id,
                 "access_token": THREADS_TOKEN
             },
-            timeout=30
+            timeout=45
         )
         if res_pub.status_code != 200:
             print(f"❌ Gagal publish Threads: {res_pub.text}")
@@ -594,7 +607,7 @@ def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
                     "reply_to_id": thread_post_id,
                     "access_token": THREADS_TOKEN
                 },
-                timeout=30
+                timeout=45
             )
             reply_cid = res_reply_c.json().get("id")
             if reply_cid:
@@ -605,7 +618,7 @@ def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
                         "creation_id": reply_cid,
                         "access_token": THREADS_TOKEN
                     },
-                    timeout=30
+                    timeout=45
                 )
                 if res_reply_pub.status_code == 200:
                     print("✅ Berhasil menambahkan balasan promo di utas Threads!")
@@ -679,7 +692,6 @@ if __name__ == "__main__":
         if not headline_cb or not caption_fb_ig:
             continue
 
-        # Caption utama bersih tanpa nomor WA agar 100% lolos filter anti-spam Meta
         caption_bersih_utama = (
             f"{caption_fb_ig}\n\n"
             f"Sumber informasi: Media Nasional\n\n"
@@ -699,18 +711,16 @@ if __name__ == "__main__":
             gaya_animasi_pilih
         )
 
-        url_gambar_publik = None
-        if IG_USER_ID or THREADS_USER_ID or FB_PAGE_ID:
-            url_gambar_publik = upload_gambar_publik(file_gambar)
+        url_gambar_publik = upload_gambar_publik(file_gambar)
 
-        # 1. Posting ke Facebook Page (promo otomatis masuk ke komentar pertama)
-        sukses_fb, err_fb = posting_ke_facebook_dengan_retry(file_gambar, caption_bersih_utama, url_gambar_publik)
+        # 1. Posting ke Facebook Page
+        sukses_fb, err_fb = posting_ke_facebook(file_gambar, caption_bersih_utama, url_gambar_publik)
         if sukses_fb:
             print(f"✅ Berhasil posting ke Facebook Page! Headline: {headline_cb}")
         else:
             print(f"⚠️ Facebook Page gagal dilewati sementara: {err_fb}")
 
-        # 2. Tetap lanjut posting ke Instagram & Threads meski FB mengalami error sementara
+        # 2. Posting ke Instagram & Threads
         sukses_ig = False
         sukses_threads = False
         if url_gambar_publik:
