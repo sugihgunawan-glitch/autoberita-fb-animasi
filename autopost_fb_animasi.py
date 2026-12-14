@@ -38,7 +38,8 @@ BLACKLIST_KATA = [
     "penipu", "koruptor", "maling", "bangsat", "anjing", "babi", "kafir",
     "pki", "komunis", "teroris", "bodoh", "tolol", "goblok", "pelacur",
     "cabul", "perkosa", "bunuh diri", "tewas mengenaskan", "darah berceceran",
-    "judi", "slot", "gacor", "bokep", "porno", "cebong", "kadrun", "makar"
+    "judi", "slot", "gacor", "bokep", "porno", "cebong", "kadrun", "makar",
+    "tapol", "terpidana mati", "eksekusi mati", "pembunuhan berencana"
 ]
 
 STOPWORDS = {
@@ -49,22 +50,19 @@ STOPWORDS = {
     "kata", "ungkap", "sebut", "artis", "seleb", "politik", "gosip", "berita"
 }
 
-# Soft-selling iklan berselang-seling untuk FB & IG
+# Soft-selling iklan berselang-seling untuk komentar pertama FB
 IKLAN_ROTASI = [
     (
-        "\n\n---\n"
         "🎁 Lagi cari souvenir custom unik untuk acara spesial?\n"
         "Toko Kadospesial siap bantu pembuatan souvenir ulang tahun, aqiqah, kantor, komunitas, hingga acara resmi.\n"
         "📲 Info & Pemesanan WA: 0878 7844 6644"
     ),
     (
-        "\n\n---\n"
         "💻 Ingin usaha atau organisasi Anda punya aplikasi sendiri?\n"
         "SG Digital Solutions melayani pembuatan aplikasi Android, iOS, & Windows custom sesuai kebutuhan.\n"
         "📲 Konsultasi WA: 0813 1773 249"
     ),
     (
-        "\n\n---\n"
         "✨ Info Layanan Rekomendasi:\n"
         "🎁 Souvenir Custom Acara & Kantor (Toko Kadospesial) — WA: 0878 7844 6644\n"
         "📱 Jasa Pembuatan Aplikasi Android/iOS/Windows (SG Digital Solutions) — WA: 0813 1773 249"
@@ -426,50 +424,64 @@ def upload_gambar_publik(file_path):
     return None
 
 
-def posting_ke_facebook_dengan_retry(file_gambar, caption_final, url_gambar_publik=None):
-    """Mengirim postingan ke Facebook Page dengan auto-retry 3x jika server Meta mengalami error sementara."""
+def posting_ke_facebook_dengan_retry(file_gambar, caption_bersih, url_gambar_publik=None):
+    """Mengirim postingan ke Facebook Page tanpa nomor WA di caption utama, lalu menaruh promo di komentar pertama."""
+    post_id = None
+    err_terakhir = ""
+
     for percobaan in range(1, 4):
         try:
             with open(file_gambar, "rb") as img_file:
                 res_fb = requests.post(
                     f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
-                    data={"message": caption_final, "access_token": META_TOKEN},
+                    data={"message": caption_bersih, "access_token": META_TOKEN},
                     files={"source": img_file},
                     timeout=45
                 )
             if res_fb.status_code == 200:
-                return True, ""
+                data_fb = res_fb.json()
+                post_id = data_fb.get("post_id") or data_fb.get("id")
+                break
 
-            err_json = {}
-            try:
-                err_json = res_fb.json().get("error", {})
-            except Exception:
-                pass
-
-            is_transient = err_json.get("is_transient", False) or err_json.get("code") in [1, 2, 4, 17, 341]
-            print(f"⚠️ Percobaan FB #{percobaan} gagal ({res_fb.status_code}): {res_fb.text}")
-
-            if is_transient and percobaan < 3:
-                print("⏳ Server Meta sibuk sementara, mencoba ulang dalam 15 detik...")
-                time.sleep(15)
-            else:
-                if url_gambar_publik:
-                    print("🔄 Mencoba posting FB menggunakan URL gambar publik...")
-                    res_url = requests.post(
-                        f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
-                        data={"url": url_gambar_publik, "message": caption_final, "access_token": META_TOKEN},
-                        timeout=45
-                    )
-                    if res_url.status_code == 200:
-                        return True, ""
-                return False, res_fb.text
-        except Exception as e:
-            print(f"⚠️ Error koneksi FB #{percobaan}: {e}")
+            err_terakhir = res_fb.text
+            print(f"⚠️ Percobaan FB #{percobaan} gagal ({res_fb.status_code}): {err_terakhir}")
             if percobaan < 3:
-                time.sleep(15)
-            else:
-                return False, str(e)
-    return False, "Gagal setelah 3x percobaan"
+                time.sleep(10)
+        except Exception as e:
+            err_terakhir = str(e)
+            print(f"⚠️ Error koneksi FB #{percobaan}: {err_terakhir}")
+            if percobaan < 3:
+                time.sleep(10)
+
+    if not post_id and url_gambar_publik:
+        print("🔄 Mencoba posting FB menggunakan URL gambar publik...")
+        res_url = requests.post(
+            f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
+            data={"url": url_gambar_publik, "message": caption_bersih, "access_token": META_TOKEN},
+            timeout=45
+        )
+        if res_url.status_code == 200:
+            data_fb = res_url.json()
+            post_id = data_fb.get("post_id") or data_fb.get("id")
+        else:
+            err_terakhir = res_url.text
+
+    if post_id:
+        try:
+            time.sleep(3)
+            teks_komen = random.choice(IKLAN_ROTASI).strip()
+            res_komen = requests.post(
+                f"https://graph.facebook.com/v21.0/{post_id}/comments",
+                data={"message": teks_komen, "access_token": META_TOKEN},
+                timeout=30
+            )
+            if res_komen.status_code == 200:
+                print("✅ Berhasil menambahkan komentar promo di Facebook Page!")
+        except Exception:
+            pass
+        return True, ""
+
+    return False, err_terakhir
 
 
 def posting_ke_instagram(image_url, caption):
@@ -667,14 +679,14 @@ if __name__ == "__main__":
         if not headline_cb or not caption_fb_ig:
             continue
 
-        caption_final = (
+        # Caption utama bersih tanpa nomor WA agar 100% lolos filter anti-spam Meta
+        caption_bersih_utama = (
             f"{caption_fb_ig}\n\n"
-            f"Sumber informasi: Media Nasional"
-            f"{random.choice(IKLAN_ROTASI)}\n\n"
+            f"Sumber informasi: Media Nasional\n\n"
             f"{hashtag_dinamis}"
         )
 
-        if any(k in (headline_cb + " " + caption_final + " " + caption_threads).lower() for k in BLACKLIST_KATA):
+        if any(k in (headline_cb + " " + caption_bersih_utama + " " + caption_threads).lower() for k in BLACKLIST_KATA):
             print("Konten diblokir filter keamanan UU ITE & Monetisasi, mencari berita lain...")
             simpan_riwayat(b["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
             continue
@@ -687,33 +699,34 @@ if __name__ == "__main__":
             gaya_animasi_pilih
         )
 
-        # Unggah gambar publik lebih dulu agar bisa dipakai bersama oleh FB (cadangan), IG, dan Threads
         url_gambar_publik = None
-        if IG_USER_ID or THREADS_USER_ID:
+        if IG_USER_ID or THREADS_USER_ID or FB_PAGE_ID:
             url_gambar_publik = upload_gambar_publik(file_gambar)
 
-        # 1. Posting ke Facebook Page (dengan auto-retry 3x jika server Meta transient error)
-        sukses_fb, err_fb = posting_ke_facebook_dengan_retry(file_gambar, caption_final, url_gambar_publik)
-
+        # 1. Posting ke Facebook Page (promo otomatis masuk ke komentar pertama)
+        sukses_fb, err_fb = posting_ke_facebook_dengan_retry(file_gambar, caption_bersih_utama, url_gambar_publik)
         if sukses_fb:
             print(f"✅ Berhasil posting ke Facebook Page! Headline: {headline_cb}")
+        else:
+            print(f"⚠️ Facebook Page gagal dilewati sementara: {err_fb}")
+
+        # 2. Tetap lanjut posting ke Instagram & Threads meski FB mengalami error sementara
+        sukses_ig = False
+        sukses_threads = False
+        if url_gambar_publik:
+            if IG_USER_ID:
+                sukses_ig = posting_ke_instagram(url_gambar_publik, caption_bersih_utama)
+            if THREADS_USER_ID:
+                sukses_threads = posting_ke_threads(url_gambar_publik, caption_threads, hashtag_dinamis)
+
+        if sukses_fb or sukses_ig or sukses_threads:
             print(f"🏷️ Hashtag dinamis: {hashtag_dinamis}")
-
-            # 2. Posting ke Instagram & Threads
-            if url_gambar_publik:
-                if IG_USER_ID:
-                    posting_ke_instagram(url_gambar_publik, caption_final)
-                if THREADS_USER_ID:
-                    posting_ke_threads(url_gambar_publik, caption_threads, hashtag_dinamis)
-            elif IG_USER_ID or THREADS_USER_ID:
-                print("⚠️ Gagal mendapatkan URL gambar publik untuk IG/Threads.")
-
             simpan_riwayat(b["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
             berhasil_olah = True
             break
         else:
-            print(f"❌ Gagal posting ke Facebook Page setelah percobaan ulang: {err_fb}")
-            exit(1)
+            print("❌ Ketiga platform gagal pada kandidat berita ini, mencoba kandidat berita berikutnya...")
+            continue
 
     if not berhasil_olah:
         print("❌ Gagal mengolah berita setelah mencoba beberapa kandidat. Cek log error Gemini di atas.")
