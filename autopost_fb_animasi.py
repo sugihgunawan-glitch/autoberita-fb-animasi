@@ -415,44 +415,93 @@ def upload_gambar_publik(file_path):
 
     return None
 
+def posting_ke_facebook_dengan_retry(file_gambar, caption_final, url_gambar_publik=None):
+    """Mengirim postingan ke Facebook Page dengan auto-retry 3x jika server Meta mengalami error sementara (code 2)."""
+    for percobaan in range(1, 4):
+        try:
+            with open(file_gambar, "rb") as img_file:
+                res_fb = requests.post(
+                    f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
+                    data={"message": caption_final, "access_token": META_TOKEN},
+                    files={"source": img_file},
+                    timeout=45
+                )
+            if res_fb.status_code == 200:
+                return True, ""
+
+            err_json = {}
+            try:
+                err_json = res_fb.json().get("error", {})
+            except Exception:
+                pass
+
+            is_transient = err_json.get("is_transient", False) or err_json.get("code") in [1, 2, 4, 17, 341]
+            print(f"⚠️ Percobaan FB #{percobaan} gagal ({res_fb.status_code}): {res_fb.text}")
+
+            if is_transient and percobaan < 3:
+                print("⏳ Server Meta sibuk sementara, mencoba ulang dalam 15 detik...")
+                time.sleep(15)
+            else:
+                # Cadangan terakhir: kirim via parameter url jika upload binary terus gagal sementara
+                if url_gambar_publik:
+                    print("🔄 Mencoba posting FB menggunakan URL gambar publik...")
+                    res_url = requests.post(
+                        f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
+                        data={"url": url_gambar_publik, "message": caption_final, "access_token": META_TOKEN},
+                        timeout=45
+                    )
+                    if res_url.status_code == 200:
+                        return True, ""
+                return False, res_fb.text
+        except Exception as e:
+            print(f"⚠️ Error koneksi FB #{percobaan}: {e}")
+            if percobaan < 3:
+                time.sleep(15)
+            else:
+                return False, str(e)
+    return False, "Gagal setelah 3x percobaan"
+
 def posting_ke_instagram(image_url, caption):
     if not IG_USER_ID or not META_TOKEN or not image_url:
         return False
-    try:
-        res_container = requests.post(
-            f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media",
-            data={
-                "image_url": image_url,
-                "caption": caption[:2200],
-                "access_token": META_TOKEN
-            },
-            timeout=30
-        )
-        data_c = res_container.json()
-        creation_id = data_c.get("id")
-        if not creation_id:
-            print(f"❌ Gagal buat container Instagram: {data_c}")
-            return False
+    for percobaan in range(1, 3):
+        try:
+            res_container = requests.post(
+                f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media",
+                data={
+                    "image_url": image_url,
+                    "caption": caption[:2200],
+                    "access_token": META_TOKEN
+                },
+                timeout=30
+            )
+            data_c = res_container.json()
+            creation_id = data_c.get("id")
+            if not creation_id:
+                print(f"❌ Gagal buat container Instagram (#{percobaan}): {data_c}")
+                time.sleep(10)
+                continue
 
-        time.sleep(8)
+            time.sleep(8)
 
-        res_pub = requests.post(
-            f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish",
-            data={
-                "creation_id": creation_id,
-                "access_token": META_TOKEN
-            },
-            timeout=30
-        )
-        if res_pub.status_code == 200:
-            print("✅ Berhasil posting ke Instagram!")
-            return True
-        else:
-            print(f"❌ Gagal publish Instagram: {res_pub.text}")
-            return False
-    except Exception as e:
-        print(f"❌ Error Instagram API: {e}")
-        return False
+            res_pub = requests.post(
+                f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish",
+                data={
+                    "creation_id": creation_id,
+                    "access_token": META_TOKEN
+                },
+                timeout=30
+            )
+            if res_pub.status_code == 200:
+                print("✅ Berhasil posting ke Instagram!")
+                return True
+            else:
+                print(f"❌ Gagal publish Instagram (#{percobaan}): {res_pub.text}")
+                time.sleep(10)
+        except Exception as e:
+            print(f"❌ Error Instagram API (#{percobaan}): {e}")
+            time.sleep(10)
+    return False
 
 def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
     if not THREADS_USER_ID or not THREADS_TOKEN or not image_url:
@@ -467,11 +516,9 @@ def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
         except Exception:
             pass
 
-        # Gunakan ringkasan khusus Threads dari Gemini + 1 tag topik (dijamin utuh < 500 karakter)
         tag_pertama = hashtag_dinamis.split()[0] if hashtag_dinamis else "#BeritaTerkini"
         teks_threads = f"{caption_threads_ringkas}\n\n{tag_pertama}"
 
-        # Pengaman ekstra jika Gemini menulis sedikit melebihi 490 karakter: potong di akhir kalimat (titik/tanda tanya)
         if len(teks_threads) > 495:
             batas = teks_threads[:470]
             titik_terakhir = max(batas.rfind("."), batas.rfind("?"), batas.rfind("!"))
@@ -480,7 +527,6 @@ def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
             else:
                 teks_threads = f"{batas.rsplit(' ', 1)[0]}\n\n{tag_pertama}"
 
-        # 1. Buat & Publish Postingan Utama Threads
         res_container = requests.post(
             f"https://graph.threads.net/v1.0/{THREADS_USER_ID}/threads",
             data={
@@ -513,7 +559,6 @@ def posting_ke_threads(image_url, caption_threads_ringkas, hashtag_dinamis):
         thread_post_id = res_pub.json().get("id")
         print("✅ Berhasil posting utama ke Threads (teks utuh tanpa terpotong)!")
 
-        # 2. Otomatis tambahkan promo soft-selling sebagai balasan pertama (utas/reply)
         if thread_post_id:
             time.sleep(4)
             teks_reply = random.choice(IKLAN_THREADS_REPLY)
@@ -597,68 +642,4 @@ if __name__ == "__main__":
         print(f"[{hari_ini_str}] Kategori: {sumber_terpilih['kategori']} | Status: {status_topik} | Gaya #{gaya_index}")
         print(f"Mengolah berita: {b['judul']}")
 
-        headline_cb, caption_fb_ig, caption_threads, prompt_animasi, hashtag_dinamis = olah_konten_monetisasi(
-            GEMINI_KEY,
-            b["judul"],
-            b["ringkasan"],
-            sumber_terpilih["kategori"],
-            gaya_bahasa_pilih,
-            is_sudut_pandang_baru=(status_topik == "ULANG_BEDA_HARI")
-        )
-
-        if not headline_cb or not caption_fb_ig:
-            continue
-
-        caption_final = (
-            f"{caption_fb_ig}\n\n"
-            f"Sumber informasi: Media Nasional"
-            f"{random.choice(IKLAN_ROTASI)}\n\n"
-            f"{hashtag_dinamis}"
-        )
-
-        if any(k in (headline_cb + " " + caption_final + " " + caption_threads).lower() for k in BLACKLIST_KATA):
-            print("Konten diblokir filter keamanan UU ITE & Monetisasi, mencari berita lain...")
-            simpan_riwayat(b["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
-            continue
-
-        file_gambar = buat_poster_scroll_stopping(
-            headline_cb,
-            sumber_terpilih["kategori"],
-            sumber_terpilih["warna_aksen"],
-            prompt_animasi,
-            gaya_animasi_pilih
-        )
-
-        # 1. Posting ke Facebook Page
-        with open(file_gambar, "rb") as img_file:
-            res_fb = requests.post(
-                f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/photos",
-                data={"message": caption_final, "access_token": META_TOKEN},
-                files={"source": img_file}
-            )
-
-        if res_fb.status_code == 200:
-            print(f"✅ Berhasil posting ke Facebook Page! Headline: {headline_cb}")
-            print(f"🏷️ Hashtag dinamis: {hashtag_dinamis}")
-
-            # 2. Posting ke Instagram & Threads
-            if IG_USER_ID or THREADS_USER_ID:
-                url_gambar_publik = upload_gambar_publik(file_gambar)
-                if url_gambar_publik:
-                    if IG_USER_ID:
-                        posting_ke_instagram(url_gambar_publik, caption_final)
-                    if THREADS_USER_ID:
-                        posting_ke_threads(url_gambar_publik, caption_threads, hashtag_dinamis)
-                else:
-                    print("⚠️ Gagal mendapatkan URL gambar publik untuk IG/Threads.")
-
-            simpan_riwayat(b["judul"], headline_cb, sumber_terpilih["kategori"], hari_ini_str, gaya_index)
-            berhasil_olah = True
-            break
-        else:
-            print(f"❌ Gagal posting ke Facebook Page: {res_fb.text}")
-            exit(1)
-
-    if not berhasil_olah:
-        print("❌ Gagal mengolah berita setelah mencoba beberapa kandidat. Cek log error Gemini di atas.")
-        exit(1)
+        headline_cb, caption_fb_ig, caption_threads, prompt_animasi, hashtag_dinamis = olah
