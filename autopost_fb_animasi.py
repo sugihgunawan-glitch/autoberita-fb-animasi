@@ -51,7 +51,7 @@ STOPWORDS = {
     "kata", "ungkap", "sebut", "artis", "seleb", "politik", "gosip", "berita"
 }
 
-# Soft-selling iklan berselang-seling untuk komentar pertama FB
+# Soft-selling iklan berselang-seling untuk komentar pertama FB & IG
 IKLAN_ROTASI = [
     (
         "🎁 Lagi cari souvenir custom unik untuk acara spesial?\n"
@@ -450,6 +450,7 @@ def upload_gambar_publik(file_path):
 
 def posting_ke_facebook(file_gambar, caption_bersih, url_gambar_publik=None):
     post_id = None
+    photo_id = None
     err_terakhir = ""
 
     if url_gambar_publik:
@@ -462,7 +463,8 @@ def posting_ke_facebook(file_gambar, caption_bersih, url_gambar_publik=None):
                 )
                 if res_url.status_code == 200:
                     data_fb = res_url.json()
-                    post_id = data_fb.get("post_id") or data_fb.get("id")
+                    post_id = data_fb.get("post_id")
+                    photo_id = data_fb.get("id")
                     break
                 err_terakhir = res_url.text
                 print(f"⚠️ Percobaan FB URL #{percobaan} gagal ({res_url.status_code}): {err_terakhir}")
@@ -471,7 +473,7 @@ def posting_ke_facebook(file_gambar, caption_bersih, url_gambar_publik=None):
                 err_terakhir = str(e)
                 time.sleep(8)
 
-    if not post_id:
+    if not post_id and not photo_id:
         try:
             with open(file_gambar, "rb") as img_file:
                 res_fb = requests.post(
@@ -482,25 +484,38 @@ def posting_ke_facebook(file_gambar, caption_bersih, url_gambar_publik=None):
                 )
             if res_fb.status_code == 200:
                 data_fb = res_fb.json()
-                post_id = data_fb.get("post_id") or data_fb.get("id")
+                post_id = data_fb.get("post_id")
+                photo_id = data_fb.get("id")
             else:
                 err_terakhir = res_fb.text
         except Exception as e:
             err_terakhir = str(e)
 
-    if post_id:
-        try:
-            time.sleep(3)
-            teks_komen = random.choice(IKLAN_ROTASI).strip()
-            res_komen = requests.post(
-                f"https://graph.facebook.com/v21.0/{post_id}/comments",
-                data={"message": teks_komen, "access_token": META_TOKEN},
-                timeout=30
-            )
-            if res_komen.status_code == 200:
-                print("✅ Berhasil menambahkan komentar promo di Facebook Page!")
-        except Exception:
-            pass
+    target_komen_id = post_id or photo_id
+    if target_komen_id:
+        time.sleep(6)
+        teks_komen = random.choice(IKLAN_ROTASI).strip()
+        berhasil_komen_fb = False
+
+        # Coba kirim komentar ke post_id lalu fallback ke photo_id jika perlu
+        for objek_id in [i for i in [post_id, photo_id] if i]:
+            try:
+                res_komen = requests.post(
+                    f"https://graph.facebook.com/v21.0/{objek_id}/comments",
+                    data={"message": teks_komen, "access_token": META_TOKEN},
+                    timeout=30
+                )
+                if res_komen.status_code == 200:
+                    print("✅ Berhasil menambahkan komentar promo di Facebook Page!")
+                    berhasil_komen_fb = True
+                    break
+                else:
+                    print(f"⚠️ Gagal komentar FB pada {objek_id}: {res_komen.text}")
+            except Exception as e:
+                print(f"⚠️ Error komentar FB: {e}")
+
+        if not berhasil_komen_fb:
+            print("ℹ️ Tip: Pastikan izin 'pages_manage_engagement' tercentang di META_TOKEN agar komentar otomatis FB aktif.")
         return True, ""
 
     return False, err_terakhir
@@ -538,7 +553,29 @@ def posting_ke_instagram(image_url, caption):
                 timeout=35
             )
             if res_pub.status_code == 200:
+                ig_media_id = res_pub.json().get("id")
                 print("✅ Berhasil posting ke Instagram!")
+
+                # Tambahkan komentar pertama berisi promo soft-selling di Instagram
+                if ig_media_id:
+                    time.sleep(5)
+                    teks_komen = random.choice(IKLAN_ROTASI).strip()
+                    try:
+                        res_komen_ig = requests.post(
+                            f"https://graph.facebook.com/v21.0/{ig_media_id}/comments",
+                            data={
+                                "message": teks_komen,
+                                "access_token": META_TOKEN
+                            },
+                            timeout=30
+                        )
+                        if res_komen_ig.status_code == 200:
+                            print("✅ Berhasil menambahkan komentar promo di Instagram!")
+                        else:
+                            print(f"⚠️ Gagal komentar Instagram (pastikan izin 'instagram_manage_comments' aktif): {res_komen_ig.text}")
+                    except Exception as e:
+                        print(f"⚠️ Error komentar Instagram: {e}")
+
                 return True
             else:
                 print(f"❌ Gagal publish Instagram (#{percobaan}): {res_pub.text}")
@@ -657,7 +694,6 @@ if __name__ == "__main__":
     random.shuffle(kandidat_sumber)
 
     kandidat_berita = []
-    # Cari berita dari sumber prioritas terlebih dahulu, jika kosong baru cek semua sumber
     daftar_sumber_cek = kandidat_sumber + [s for s in SUMBER_BERITA_HARIAN if s not in kandidat_sumber]
 
     for sumber in daftar_sumber_cek:
@@ -673,7 +709,6 @@ if __name__ == "__main__":
         if len(kandidat_berita) >= 8:
             break
 
-    # Urutkan agar berita BARU selalu diprioritaskan di atas ULANG_BEDA_HARI
     kandidat_berita.sort(key=lambda x: 0 if x[2] == "BARU" else 1)
 
     if not kandidat_berita:
