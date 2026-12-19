@@ -474,5 +474,12 @@
         "kategori": "SOROTAN PUBLIK",
         "tanggal": "2026-12-19",
         "gaya_index": 0
+    },
+    {
+        "judul_asli": "Berita - KPI Pusat",
+        "judul_ai": "Ada Apa di Balik Sorotan KPI Pusat?",
+        "kategori": "TRENDING HIBURAN & TOKOH",
+        "tanggal": "2026-12-20",
+        "gaya_index": 1
     }
 ]
