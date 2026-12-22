@@ -621,5 +621,12 @@
         "kategori": "GOSIP & SELEB VIRAL",
         "tanggal": "2026-12-22",
         "gaya_index": 1
+    },
+    {
+        "judul_asli": "Berita - KPI Pusat",
+        "judul_ai": "Ada apa di balik layar KPI Pusat?",
+        "kategori": "TRENDING HIBURAN & TOKOH",
+        "tanggal": "2026-12-22",
+        "gaya_index": 3
     }
 ]
