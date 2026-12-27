@@ -950,5 +950,12 @@
         "kategori": "HEBOH WARGANET",
         "tanggal": "2026-12-27",
         "gaya_index": 0
+    },
+    {
+        "judul_asli": "Berita - KPI Pusat",
+        "judul_ai": "Ada Apa di Balik Sorotan KPI Pusat?",
+        "kategori": "TRENDING HIBURAN & TOKOH",
+        "tanggal": "2026-12-27",
+        "gaya_index": 1
     }
 ]
