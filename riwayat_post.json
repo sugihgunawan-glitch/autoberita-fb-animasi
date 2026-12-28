@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Monyet Punch Mati, Kisahnya Pernah Bikin Netizen Tersentuh - detikInet",
-        "judul_ai": "Kisah Haru Monyet Punch yang Melegenda",
-        "kategori": "HEBOH WARGANET",
-        "tanggal": "2026-12-11",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "Amran Saudara Isam Jadi Wapres: Lawan Oligarki, Oleh Oligarki & Gandeng Oligarki - Kempalan.com",
         "judul_ai": "FAKTA BARU DI BALIK ISU WAPRES",
         "kategori": "POLITIK & KEBIJAKAN",
@@ -1048,5 +1041,12 @@
         "kategori": "HEBOH WARGANET",
         "tanggal": "2026-12-28",
         "gaya_index": 1
+    },
+    {
+        "judul_asli": "Dua Proyek di Kota Langsa Jadi Sorotan, Publik Pertanyakan Tindak Lanjut Unit Tipikor Polres Langsa - investigasi88.com",
+        "judul_ai": "Dua Proyek Langsa Kembali Jadi Perbincangan Hangat!",
+        "kategori": "SOROTAN PUBLIK",
+        "tanggal": "2026-12-29",
+        "gaya_index": 3
     }
 ]
