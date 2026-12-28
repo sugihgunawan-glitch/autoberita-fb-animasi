@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Amran Saudara Isam Jadi Wapres: Lawan Oligarki, Oleh Oligarki & Gandeng Oligarki - Kempalan.com",
-        "judul_ai": "FAKTA BARU DI BALIK ISU WAPRES",
-        "kategori": "POLITIK & KEBIJAKAN",
-        "tanggal": "2026-12-12",
-        "gaya_index": 2
-    },
-    {
         "judul_asli": "Logo UKRI Viral Jadi Bahan Candaan Netizen, Ada Keris hingga Lampu Mirip Aladin - GenPI.co - GenPI.co",
         "judul_ai": "DI BALIK VIRALNYA LOGO UKRI TERBARU",
         "kategori": "HEBOH WARGANET",
@@ -1048,5 +1041,12 @@
         "kategori": "SOROTAN PUBLIK",
         "tanggal": "2026-12-29",
         "gaya_index": 3
+    },
+    {
+        "judul_asli": "Sketsa Polisi vs Video Viral Netizen, Mana yang Lebih Kuat Ungkap Pembunuh Bambang? | PAROSOT - Kompas.tv",
+        "judul_ai": "Sketsa Polisi vs Video Netizen: Mana Unggul?",
+        "kategori": "HEBOH WARGANET",
+        "tanggal": "2026-12-29",
+        "gaya_index": 2
     }
 ]
