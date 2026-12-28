@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "5 Topik Paling Banyak Dicari di Google Indonesia Sepanjang 2026, Piala Dunia hingga Gemini AI - radartvnews - radartvnews",
-        "judul_ai": "TERNYATA INI TOPIK PALING DICARI WARGA!",
-        "kategori": "TRENDING HIBURAN & TOKOH",
-        "tanggal": "2026-12-11",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "Sensus Ekonomi 2026: Menyediakan Data Akurat Untuk Memperkuat Arah Pembangunan Ekonomi Nasional - beritanasionalupdate.com",
         "judul_ai": "RAHASIA BESAR DI BALIK SENSUS EKONOMI 2026",
         "kategori": "POLITIK & KEBIJAKAN",
@@ -1048,5 +1041,12 @@
         "kategori": "SOROTAN PUBLIK",
         "tanggal": "2026-12-28",
         "gaya_index": 0
+    },
+    {
+        "judul_asli": "AS Kerahkan Jet Tempur Siluman F-35 untuk Serang Kuba - detikNews",
+        "judul_ai": "JET SILUMAN AS GUNCANG KUBA!",
+        "kategori": "HEBOH WARGANET",
+        "tanggal": "2026-12-28",
+        "gaya_index": 2
     }
 ]
