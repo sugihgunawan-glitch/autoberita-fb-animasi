@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Sensus Ekonomi 2026: Menyediakan Data Akurat Untuk Memperkuat Arah Pembangunan Ekonomi Nasional - beritanasionalupdate.com",
-        "judul_ai": "RAHASIA BESAR DI BALIK SENSUS EKONOMI 2026",
-        "kategori": "POLITIK & KEBIJAKAN",
-        "tanggal": "2026-12-11",
-        "gaya_index": 3
-    },
-    {
         "judul_asli": "3 Artis Indonesia Pernah Lontarkan Komentar Bernada Seksual, Viral dan Tuai Kecaman! - Celah Sumbar",
         "judul_ai": "KETIKA UCAPAN ARTIS BERUJUNG KECAMAN PUBLIK!",
         "kategori": "SOROTAN PUBLIK",
@@ -1048,5 +1041,12 @@
         "kategori": "HEBOH WARGANET",
         "tanggal": "2026-12-28",
         "gaya_index": 2
+    },
+    {
+        "judul_asli": "AS Serang Kuba di Bawah Pemerintahan Donald Trump, Havana Bersumpah Bela Kedaulatan - penasultra.com",
+        "judul_ai": "Ketegangan Baru AS dan Kuba Memanas!",
+        "kategori": "POLITIK & KEBIJAKAN",
+        "tanggal": "2026-12-28",
+        "gaya_index": 3
     }
 ]
