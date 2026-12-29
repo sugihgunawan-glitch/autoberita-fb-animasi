@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Foto Maternity Maudy Ayunda Viral, Kebaya Batik Dibuat Crop Top! Warganet Geram, Pakem Budaya Jawa Diacak-acak - Holopis",
-        "judul_ai": "TERNYATA INI ALASAN DI BALIK FOTO MAUDY",
-        "kategori": "GOSIP & SELEB VIRAL",
-        "tanggal": "2026-12-12",
-        "gaya_index": 2
-    },
-    {
         "judul_asli": "Google Year in Search 2026, Ini Daftar Pencarian Terpopuler Warganet - Popmama.com",
         "judul_ai": "FAKTA DI BALIK PENCARIAN TERPOPULER 2026",
         "kategori": "TRENDING HIBURAN & TOKOH",
@@ -1048,5 +1041,12 @@
         "kategori": "POLITIK & KEBIJAKAN",
         "tanggal": "2026-12-29",
         "gaya_index": 2
+    },
+    {
+        "judul_asli": "Berita - KPI Pusat",
+        "judul_ai": "Ada Apa dengan KPI Pusat Hari Ini?",
+        "kategori": "TRENDING HIBURAN & TOKOH",
+        "tanggal": "2026-12-29",
+        "gaya_index": 0
     }
 ]
