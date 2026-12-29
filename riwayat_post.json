@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Gus Kikin: Proses Pergantian Wapres Adalah Contoh Demokrasi - Kedai Pena",
-        "judul_ai": "Wapres Diganti? Ini Kata Gus Kikin!",
-        "kategori": "POLITIK & KEBIJAKAN",
-        "tanggal": "2026-12-12",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "Tren yang menarik perhatian anak muda: Meriam konfeti Boom Clap mendapatkan jutaan tayangan, dan foto berlampu latar bertenaga AI. - Vietnam.vn",
         "judul_ai": "Tren Baru Anak Muda Bikin Heboh!",
         "kategori": "HEBOH WARGANET",
@@ -1046,6 +1039,13 @@
         "judul_asli": "Kaleidoskop 2026: 6 Tokoh Publik Indonesia yang Meninggal Dunia, Kepergiannya Tinggalkan Duka - Grid.ID",
         "judul_ai": "Kenangan Abadi Para Tokoh Inspiratif Tanah Air",
         "kategori": "TRENDING HIBURAN & TOKOH",
+        "tanggal": "2026-12-29",
+        "gaya_index": 3
+    },
+    {
+        "judul_asli": "Gestur Jokowi di Sidang Roy-Tifa Tuai Sorotan, Upaya Galang Simpati Publik? - Kompas.tv",
+        "judul_ai": "Gestur Ini Bikin Publik Ramai, Kenapa?",
+        "kategori": "SOROTAN PUBLIK",
         "tanggal": "2026-12-29",
         "gaya_index": 3
     }
