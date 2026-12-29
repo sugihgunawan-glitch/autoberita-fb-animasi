@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Dari Moskow, Merawat Semangat Bandung dan Mengawal Diplomasi Presiden Prabowo Subianto - Golkarpedia",
-        "judul_ai": "Langkah Besar Prabowo dari Moskow!",
-        "kategori": "POLITIK & KEBIJAKAN",
-        "tanggal": "2026-12-13",
-        "gaya_index": 3
-    },
-    {
         "judul_asli": "Foto Maternity Maudy Ayunda Viral, Kebaya Batik Dibuat Crop Top! Warganet Geram, Pakem Budaya Jawa Diacak-acak - Holopis",
         "judul_ai": "Ngobrol Santai Soal Gaya Kebaya Maudy Ayunda!",
         "kategori": "GOSIP & SELEB VIRAL",
@@ -1048,5 +1041,12 @@
         "kategori": "GOSIP & SELEB VIRAL",
         "tanggal": "2026-12-29",
         "gaya_index": 1
+    },
+    {
+        "judul_asli": "Panggung Sound Horeg dan Dancer di Dekat Masjid Dusun Kesemi Dipersoalkan Warga, Video Viral Jadi Sorotan Publik - Teropong Indonesia News",
+        "judul_ai": "Ketika Tradisi Hiburan Bertemu Batas Norma",
+        "kategori": "SOROTAN PUBLIK",
+        "tanggal": "2026-12-29",
+        "gaya_index": 2
     }
 ]
