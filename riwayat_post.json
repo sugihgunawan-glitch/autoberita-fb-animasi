@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Kontroversi Delpedro Marhaen: Ditahan, Divonis Bebas, hingga Masuk Bakom RI - Head Topics",
-        "judul_ai": "Perjalanan Penuh Kejutan Delpedro Marhaen",
-        "kategori": "SOROTAN PUBLIK",
-        "tanggal": "2026-12-14",
-        "gaya_index": 0
-    },
-    {
         "judul_asli": "Satu Kata \"Gas\": Ketika Game Menjadi Jembatan Politik dan Anak Muda Halaman 3 - Kompasiana.com",
         "judul_ai": "Gim Jadi Jembatan Politik Anak Muda?",
         "kategori": "TRENDING HIBURAN & TOKOH",
@@ -1048,5 +1041,12 @@
         "kategori": "SOROTAN PUBLIK",
         "tanggal": "2026-12-30",
         "gaya_index": 2
+    },
+    {
+        "judul_asli": "Artis Inisial F Siapa? Viral di Threads Dikaitkan dengan Sosok Sombong dan Tukang Bully, Selebriti yang Pernah Promosi Film di Surabaya Ini Disorot - Jatim Network - Jatim Network",
+        "judul_ai": "Artis Inisial F Bikin Heboh Threads!",
+        "kategori": "GOSIP & SELEB VIRAL",
+        "tanggal": "2026-12-30",
+        "gaya_index": 3
     }
 ]
