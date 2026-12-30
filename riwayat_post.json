@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Truk Berlogo Kopdes Merah Putih Angkut Kayu Jadi Sorotan - LIDIK ID",
-        "judul_ai": "Truk Berlogo Misterius Ini Jadi Sorotan!",
-        "kategori": "SOROTAN PUBLIK",
-        "tanggal": "2026-12-15",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "IPO RANS Bertabur Tokoh Publik-Selebriti, Ada Haji Isam hingga Ariel - IDN Times",
         "judul_ai": "Langkah Besar RANS, Bikin Penasaran Publik!",
         "kategori": "TRENDING HIBURAN & TOKOH",
@@ -1048,5 +1041,12 @@
         "kategori": "POLITIK & KEBIJAKAN",
         "tanggal": "2026-12-30",
         "gaya_index": 3
+    },
+    {
+        "judul_asli": "Berita - KPI Pusat",
+        "judul_ai": "Ada Apa di Balik Keputusan KPI Pusat?",
+        "kategori": "TRENDING HIBURAN & TOKOH",
+        "tanggal": "2026-12-31",
+        "gaya_index": 1
     }
 ]
