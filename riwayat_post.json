@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Jempol Kaki Artis China Ini Viral, Jadi Perdebatan Soal Standar Kecantikan - Wolipop",
-        "judul_ai": "HEBOH! Jempol Kaki Artis China Jadi Perdebatan",
-        "kategori": "GOSIP & SELEB VIRAL",
-        "tanggal": "2026-12-14",
-        "gaya_index": 0
-    },
-    {
         "judul_asli": "Delpedro Masuk Pemerintahan, Dari Kritik Menuju Ruang Kebijakan - beritanasionalupdate.com",
         "judul_ai": "Dari Kritikus Jalanan Jadi Penghuni Istana?",
         "kategori": "POLITIK & KEBIJAKAN",
@@ -1046,6 +1039,13 @@
         "judul_asli": "INDONESIA 2026: Lima Guncangan Politik yang Menguji Kemandirian Pemerintahan Prabowo - PELAKITA.ID",
         "judul_ai": "Tantangan Besar Pemerintahan Prabowo Tahun 2026!",
         "kategori": "POLITIK & KEBIJAKAN",
+        "tanggal": "2026-12-30",
+        "gaya_index": 1
+    },
+    {
+        "judul_asli": "Berita - KPI Pusat",
+        "judul_ai": "Ada Apa dengan Kebijakan Siaran Terbaru?",
+        "kategori": "TRENDING HIBURAN & TOKOH",
         "tanggal": "2026-12-30",
         "gaya_index": 1
     }
