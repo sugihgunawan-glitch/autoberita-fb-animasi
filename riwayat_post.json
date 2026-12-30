@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Video Biduan Diduga Dilecehkan Viral di FB, Netizen Bantah Perempuan dalam Rekaman Berasal dari Kubar - Seputar Fakta",
-        "judul_ai": "HEBOH! Video Viral Biduan Disorot Warga Net",
-        "kategori": "HEBOH WARGANET",
-        "tanggal": "2026-12-14",
-        "gaya_index": 0
-    },
-    {
         "judul_asli": "IndexPoltica : Amran Jadi Wakil Presiden, Prabowo Sedang Membangun Arah Baru Politik Ekonomi Nasional - Kabarindoraya.com",
         "judul_ai": "Arah Baru Ekonomi Nasional di Bawah Prabowo-Amran?",
         "kategori": "POLITIK & KEBIJAKAN",
@@ -1046,6 +1039,13 @@
         "judul_asli": "Prabowo Evaluasi Komunikasi Publik, Realisasi Program Prioritas Terus Berjalan - beritanasionalupdate.com",
         "judul_ai": "Evaluasi Komunikasi, Apa Kabar Program Prioritas?",
         "kategori": "POLITIK & KEBIJAKAN",
+        "tanggal": "2026-12-30",
+        "gaya_index": 2
+    },
+    {
+        "judul_asli": "Viral! Nakes Joget Saat Operasi, RSUD Datu Beru Buka Suara - Radar Palu",
+        "judul_ai": "Nakes Joget Saat Operasi, Apa Pendapatmu?",
+        "kategori": "SOROTAN PUBLIK",
         "tanggal": "2026-12-30",
         "gaya_index": 2
     }
