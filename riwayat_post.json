@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Satu Kata \"Gas\": Ketika Game Menjadi Jembatan Politik dan Anak Muda Halaman 3 - Kompasiana.com",
-        "judul_ai": "Gim Jadi Jembatan Politik Anak Muda?",
-        "kategori": "TRENDING HIBURAN & TOKOH",
-        "tanggal": "2026-12-14",
-        "gaya_index": 0
-    },
-    {
         "judul_asli": "Jempol Kaki Artis China Ini Viral, Jadi Perdebatan Soal Standar Kecantikan - Wolipop",
         "judul_ai": "HEBOH! Jempol Kaki Artis China Jadi Perdebatan",
         "kategori": "GOSIP & SELEB VIRAL",
@@ -1048,5 +1041,12 @@
         "kategori": "GOSIP & SELEB VIRAL",
         "tanggal": "2026-12-30",
         "gaya_index": 3
+    },
+    {
+        "judul_asli": "INDONESIA 2026: Lima Guncangan Politik yang Menguji Kemandirian Pemerintahan Prabowo - PELAKITA.ID",
+        "judul_ai": "Tantangan Besar Pemerintahan Prabowo Tahun 2026!",
+        "kategori": "POLITIK & KEBIJAKAN",
+        "tanggal": "2026-12-30",
+        "gaya_index": 1
     }
 ]
