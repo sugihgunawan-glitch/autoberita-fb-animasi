@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "IndexPoltica : Amran Jadi Wakil Presiden, Prabowo Sedang Membangun Arah Baru Politik Ekonomi Nasional - Kabarindoraya.com",
-        "judul_ai": "Arah Baru Ekonomi Nasional di Bawah Prabowo-Amran?",
-        "kategori": "POLITIK & KEBIJAKAN",
-        "tanggal": "2026-12-15",
-        "gaya_index": 3
-    },
-    {
         "judul_asli": "Truk Berlogo Kopdes Merah Putih Angkut Kayu Jadi Sorotan - LIDIK ID",
         "judul_ai": "Truk Berlogo Misterius Ini Jadi Sorotan!",
         "kategori": "SOROTAN PUBLIK",
@@ -1048,5 +1041,12 @@
         "kategori": "SOROTAN PUBLIK",
         "tanggal": "2026-12-30",
         "gaya_index": 2
+    },
+    {
+        "judul_asli": "Politik Indonesia 2026: Gejolak di Kalangan Elite, Apa Dampaknya? - DW.com",
+        "judul_ai": "Panggung Politik 2026 Mendadak Memanas!",
+        "kategori": "POLITIK & KEBIJAKAN",
+        "tanggal": "2026-12-30",
+        "gaya_index": 3
     }
 ]
