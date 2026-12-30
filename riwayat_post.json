@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Delpedro Masuk Pemerintahan, Dari Kritik Menuju Ruang Kebijakan - beritanasionalupdate.com",
-        "judul_ai": "Dari Kritikus Jalanan Jadi Penghuni Istana?",
-        "kategori": "POLITIK & KEBIJAKAN",
-        "tanggal": "2026-12-14",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "Video Biduan Diduga Dilecehkan Viral di FB, Netizen Bantah Perempuan dalam Rekaman Berasal dari Kubar - Seputar Fakta",
         "judul_ai": "HEBOH! Video Viral Biduan Disorot Warga Net",
         "kategori": "HEBOH WARGANET",
@@ -1048,5 +1041,12 @@
         "kategori": "TRENDING HIBURAN & TOKOH",
         "tanggal": "2026-12-30",
         "gaya_index": 1
+    },
+    {
+        "judul_asli": "Prabowo Evaluasi Komunikasi Publik, Realisasi Program Prioritas Terus Berjalan - beritanasionalupdate.com",
+        "judul_ai": "Evaluasi Komunikasi, Apa Kabar Program Prioritas?",
+        "kategori": "POLITIK & KEBIJAKAN",
+        "tanggal": "2026-12-30",
+        "gaya_index": 2
     }
 ]
