@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Viral Artis Pamer Saldo ATM, Begini Imbauan DJP - DDTCNews",
-        "judul_ai": "Pamer Saldo ATM, Artis Ini Kena Imbauan Pajak!",
-        "kategori": "GOSIP & SELEB VIRAL",
-        "tanggal": "2026-12-15",
-        "gaya_index": 3
-    },
-    {
         "judul_asli": "Viral KitKat Dijual Setengah Harga, Netizen Pertanyakan Keamanannya - detikFood",
         "judul_ai": "KitKat Setengah Harga, Aman Dikonsumsi?",
         "kategori": "HEBOH WARGANET",
@@ -1048,5 +1041,12 @@
         "kategori": "HEBOH WARGANET",
         "tanggal": "2026-12-31",
         "gaya_index": 3
+    },
+    {
+        "judul_asli": "Jempol Kaki Artis China Ini Viral, Jadi Perdebatan Soal Standar Kecantikan - Wolipop",
+        "judul_ai": "Jempol Kaki Artis Ini Jadi Perdebatan!",
+        "kategori": "GOSIP & SELEB VIRAL",
+        "tanggal": "2026-12-31",
+        "gaya_index": 1
     }
 ]
