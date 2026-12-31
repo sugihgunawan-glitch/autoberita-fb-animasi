@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Viral KitKat Dijual Setengah Harga, Netizen Pertanyakan Keamanannya - detikFood",
-        "judul_ai": "KitKat Setengah Harga, Aman Dikonsumsi?",
-        "kategori": "HEBOH WARGANET",
-        "tanggal": "2026-12-15",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "Arifki Chaniago Ingatkan Pemerintah Benahi Komunikasi Publik dan Ekonomi Demi Stabilitas Politik 2027 - Koma.id",
         "judul_ai": "Sinyal Politik 2027 Mulai Memanas?",
         "kategori": "POLITIK & KEBIJAKAN",
@@ -1048,5 +1041,12 @@
         "kategori": "GOSIP & SELEB VIRAL",
         "tanggal": "2026-12-31",
         "gaya_index": 1
+    },
+    {
+        "judul_asli": "Dua Proyek di Kota Langsa Jadi Sorotan, Publik Pertanyakan Tindak Lanjut Unit Tipikor Polres Langsa - investigasi88.com",
+        "judul_ai": "Proyek Kota Langsa Bikin Warga Penasaran!",
+        "kategori": "SOROTAN PUBLIK",
+        "tanggal": "2026-12-31",
+        "gaya_index": 0
     }
 ]
