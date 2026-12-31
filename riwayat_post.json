@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Luna Maya Angkat Bicara Usai Diserang Netizen Imbas Kritik Acara Raffi Ahmad - https://janalokajournal.id/",
-        "judul_ai": "Gara-Gara Kritik, Luna Maya Buka Suara!",
-        "kategori": "TRENDING HIBURAN & TOKOH",
-        "tanggal": "2026-12-15",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "Pemerintah Rangkul Mantan Pengkritik, Keterbukaan atau Strategi Kekuasaan? - Kompas.com",
         "judul_ai": "Lawan Jadi Kawan: Taktik Atau Keterbukaan?",
         "kategori": "POLITIK & KEBIJAKAN",
@@ -1048,5 +1041,12 @@
         "kategori": "POLITIK & KEBIJAKAN",
         "tanggal": "2026-12-31",
         "gaya_index": 1
+    },
+    {
+        "judul_asli": "VIRAL! Oknum Kepala DLH Bekasi Diduga Intimidasi dan Hina Wartawan, Etika Pejabat Publik Dipertanyakan - Inilahnews - Inilahnews",
+        "judul_ai": "Etika Pejabat Publik Kembali Jadi Sorotan!",
+        "kategori": "SOROTAN PUBLIK",
+        "tanggal": "2026-12-31",
+        "gaya_index": 2
     }
 ]
