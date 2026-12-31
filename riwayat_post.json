@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "IPO RANS Bertabur Tokoh Publik-Selebriti, Ada Haji Isam hingga Ariel - IDN Times",
-        "judul_ai": "Langkah Besar RANS, Bikin Penasaran Publik!",
-        "kategori": "TRENDING HIBURAN & TOKOH",
-        "tanggal": "2026-12-15",
-        "gaya_index": 0
-    },
-    {
         "judul_asli": "Viral Artis Pamer Saldo ATM, Begini Imbauan DJP - DDTCNews",
         "judul_ai": "Pamer Saldo ATM, Artis Ini Kena Imbauan Pajak!",
         "kategori": "GOSIP & SELEB VIRAL",
@@ -1048,5 +1041,12 @@
         "kategori": "TRENDING HIBURAN & TOKOH",
         "tanggal": "2026-12-31",
         "gaya_index": 1
+    },
+    {
+        "judul_asli": "Kenapa Netizen Minta Keterangan Soal Asal Popcorn di Bioskop? - IDN Times",
+        "judul_ai": "Misteri Popcorn Bioskop Bikin Warganet Penasaran!",
+        "kategori": "HEBOH WARGANET",
+        "tanggal": "2026-12-31",
+        "gaya_index": 3
     }
 ]
