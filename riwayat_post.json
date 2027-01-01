@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "DOKA 2,25%: Asimetri yang Diukur dengan Persentase atau dengan Kewenangan? - thejurnal.id",
-        "judul_ai": "Misteri Angka 2,25% yang Mengguncang Publik",
-        "kategori": "POLITIK & KEBIJAKAN",
-        "tanggal": "2026-12-16",
-        "gaya_index": 3
-    },
-    {
         "judul_asli": "Viral, Driver Ojek Online Dapat Order Dari Artis Pevita Pearce, Senangnya Kayak Lihat Bidadari - gridoto.com",
         "judul_ai": "Rezeki Nomplok Driver Ketemu Pevita Pearce",
         "kategori": "GOSIP & SELEB VIRAL",
@@ -1048,5 +1041,12 @@
         "kategori": "GOSIP & SELEB VIRAL",
         "tanggal": "2027-01-01",
         "gaya_index": 3
+    },
+    {
+        "judul_asli": "Sambut Tahun Baru 2027, Prabowo Ajak Masyarakat Penuh Optimisme dan Apresiasi Pengamanan Nataru - beritanasionalupdate.com",
+        "judul_ai": "Tahun Baru 2027: Optimisme Baru Warga",
+        "kategori": "POLITIK & KEBIJAKAN",
+        "tanggal": "2027-01-01",
+        "gaya_index": 0
     }
 ]
