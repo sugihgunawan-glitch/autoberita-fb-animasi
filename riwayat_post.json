@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Dari Luna Maya hingga Amanda Manopo, Ini 9 Potret Artis Indonesia dengan Filter Mermaid Viral TikTok - KapanLagi.com",
-        "judul_ai": "Transformasi Mermaid Artis Bikin Netizen Geger",
-        "kategori": "GOSIP & SELEB VIRAL",
-        "tanggal": "2026-12-16",
-        "gaya_index": 3
-    },
-    {
         "judul_asli": "Gestur Jokowi di Sidang Roy-Tifa Tuai Sorotan, Upaya Galang Simpati Publik? - Kompas.tv",
         "judul_ai": "Gestur Jokowi di Sidang Ini Jadi Sorotan!",
         "kategori": "SOROTAN PUBLIK",
@@ -1048,5 +1041,12 @@
         "kategori": "POLITIK & KEBIJAKAN",
         "tanggal": "2027-01-01",
         "gaya_index": 3
+    },
+    {
+        "judul_asli": "Dua Proyek di Kota Langsa Jadi Sorotan, Publik Pertanyakan Tindak Lanjut Unit Tipikor Polres Langsa - investigasi88.com",
+        "judul_ai": "Proyek Langsa Bikin Warga Ramai Ngobrol!",
+        "kategori": "SOROTAN PUBLIK",
+        "tanggal": "2027-01-01",
+        "gaya_index": 0
     }
 ]
