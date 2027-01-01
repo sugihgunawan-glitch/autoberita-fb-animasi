@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Viral, Driver Ojek Online Dapat Order Dari Artis Pevita Pearce, Senangnya Kayak Lihat Bidadari - gridoto.com",
-        "judul_ai": "Rezeki Nomplok Driver Ketemu Pevita Pearce",
-        "kategori": "GOSIP & SELEB VIRAL",
-        "tanggal": "2026-12-16",
-        "gaya_index": 2
-    },
-    {
         "judul_asli": "Viral Penumpang Kereta Serobot Kursi dan Acungkan Jari Tengah, Sosoknya Langsung Dikuliti Netizen - Suara.com",
         "judul_ai": "Duduk Nyaman, Eh Malah Ngamuk!",
         "kategori": "HEBOH WARGANET",
@@ -1048,5 +1041,12 @@
         "kategori": "POLITIK & KEBIJAKAN",
         "tanggal": "2027-01-01",
         "gaya_index": 0
+    },
+    {
+        "judul_asli": "Kilas Balik 2026: 8 Kasus Viral yang Mengguncang Publik Indonesia dan Sorotan Netizen - Kronologi.id",
+        "judul_ai": "Kaleidoskop 2026: Deretan Kasus Paling Disorot Warganet",
+        "kategori": "SOROTAN PUBLIK",
+        "tanggal": "2027-01-01",
+        "gaya_index": 1
     }
 ]
