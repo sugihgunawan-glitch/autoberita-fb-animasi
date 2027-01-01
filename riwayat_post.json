@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Viral Penumpang Kereta Serobot Kursi dan Acungkan Jari Tengah, Sosoknya Langsung Dikuliti Netizen - Suara.com",
-        "judul_ai": "Duduk Nyaman, Eh Malah Ngamuk!",
-        "kategori": "HEBOH WARGANET",
-        "tanggal": "2026-12-16",
-        "gaya_index": 0
-    },
-    {
         "judul_asli": "”ALERGI DO’A, KETAGIHAN LAWAK: Ketika Keseriusan Iman Dikalahkan Tawa Instan” - UIN Alauddin Makassar",
         "judul_ai": "Ketika Iman Kalah Sama Lawakan!",
         "kategori": "TRENDING HIBURAN & TOKOH",
@@ -1048,5 +1041,12 @@
         "kategori": "SOROTAN PUBLIK",
         "tanggal": "2027-01-01",
         "gaya_index": 1
+    },
+    {
+        "judul_asli": "Berita - KPI Pusat",
+        "judul_ai": "Ada Batasan, Tapi Apakah Sudah Adil?",
+        "kategori": "TRENDING HIBURAN & TOKOH",
+        "tanggal": "2027-01-01",
+        "gaya_index": 2
     }
 ]
