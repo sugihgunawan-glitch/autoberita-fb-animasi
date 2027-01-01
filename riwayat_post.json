@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Viral, Pernikahan 2 Selebriti Diisukan Pindah Agama - Padangkita.com",
-        "judul_ai": "Beneran Pindah Agama Demi Nikah? Waduh!",
-        "kategori": "GOSIP & SELEB VIRAL",
-        "tanggal": "2026-12-17",
-        "gaya_index": 0
-    },
-    {
         "judul_asli": "Viral Momen Bercanda PM Takaichi & Anwar, Netizen Nilai Tak Pantas - CNN Indonesia",
         "judul_ai": "Bercandaan Pejabat Ini Bikin Warga Maya Meradang!",
         "kategori": "HEBOH WARGANET",
@@ -1048,5 +1041,12 @@
         "kategori": "HEBOH WARGANET",
         "tanggal": "2027-01-01",
         "gaya_index": 2
+    },
+    {
+        "judul_asli": "Kilas Balik 2026: 8 Kasus Viral yang Mengguncang Publik Indonesia dan Sorotan Netizen - Kronologi.id",
+        "judul_ai": "Tahun 2026 Baru Dimulai, Deretan Kasus Ini Bikin Geger!",
+        "kategori": "SOROTAN PUBLIK",
+        "tanggal": "2027-01-02",
+        "gaya_index": 3
     }
 ]
