@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Pemprov Lampung Perkuat Konsolidasi Data untuk Tingkatkan Indeks Demokrasi Indonesia - Pemerintah Provinsi Lampung",
-        "judul_ai": "Data Lampung Bikin Indeks Demokrasi Naik?",
-        "kategori": "POLITIK & KEBIJAKAN",
-        "tanggal": "2026-12-18",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "Tren Sulam Alis yang Viral di Kalangan Selebriti Tanah Air, Bisa Tahan Hingga Satu Tahun - Fimela.com",
         "judul_ai": "Rahasia Alis Sempurna Seleb Tanpa Ribet",
         "kategori": "GOSIP & SELEB VIRAL",
@@ -1048,5 +1041,12 @@
         "kategori": "SOROTAN PUBLIK",
         "tanggal": "2027-01-02",
         "gaya_index": 0
+    },
+    {
+        "judul_asli": "Stimulus Rp31,7 Triliun pada 2027, Pemerintah Andalkan Sektor Perumahan - Indonesia Housing",
+        "judul_ai": "HEADLINE GAMBAR",
+        "kategori": "POLITIK & KEBIJAKAN",
+        "tanggal": "2027-01-02",
+        "gaya_index": 3
     }
 ]
