@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Berita - KPI Pusat",
-        "judul_ai": "Ada Apa di Balik Sorotan KPI Pusat?",
-        "kategori": "TRENDING HIBURAN & TOKOH",
-        "tanggal": "2026-12-17",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "Netizen Singgung Parenting di Balik Viral Bocah Jaktim Jago Bahasa Inggris - detikHealth",
         "judul_ai": "Bocah Jaktim Jago Inggris, Netizen Bahas Parenting",
         "kategori": "HEBOH WARGANET",
@@ -1048,5 +1041,12 @@
         "kategori": "POLITIK & KEBIJAKAN",
         "tanggal": "2027-01-02",
         "gaya_index": 3
+    },
+    {
+        "judul_asli": "Viral Momen Bercanda PM Takaichi & Anwar, Netizen Nilai Tak Pantas - CNN Indonesia",
+        "judul_ai": "Bercandaan PM Takaichi dan Anwar Disorot!",
+        "kategori": "HEBOH WARGANET",
+        "tanggal": "2027-01-02",
+        "gaya_index": 1
     }
 ]
