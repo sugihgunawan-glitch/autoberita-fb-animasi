@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Tuai Sorotan Publik, Anggaran ATK BPKAD Tubaba Rp4,5 Miliar Viral di Medsos - headline lampung",
-        "judul_ai": "Anggaran ATK 4,5 Miliar BPKAD Tubaba Viral!",
-        "kategori": "SOROTAN PUBLIK",
-        "tanggal": "2026-12-17",
-        "gaya_index": 1
-    },
-    {
         "judul_asli": "Analis: Ujian Prabowo Ada pada Penegakan Hukum di Lingkaran Kekuasaan - indoposco.id",
         "judul_ai": "Ujian Terberat Presiden Prabowo Dimulai!",
         "kategori": "POLITIK & KEBIJAKAN",
@@ -1048,5 +1041,12 @@
         "kategori": "GOSIP & SELEB VIRAL",
         "tanggal": "2027-01-02",
         "gaya_index": 1
+    },
+    {
+        "judul_asli": "Berita - KPI Pusat",
+        "judul_ai": "LANGKAH BESAR KPI PUSAT JADI SOROTAN!",
+        "kategori": "TRENDING HIBURAN & TOKOH",
+        "tanggal": "2027-01-02",
+        "gaya_index": 3
     }
 ]
