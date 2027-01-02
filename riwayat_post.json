@@ -1,12 +1,5 @@
 [
     {
-        "judul_asli": "Viral Momen Bercanda PM Takaichi & Anwar, Netizen Nilai Tak Pantas - CNN Indonesia",
-        "judul_ai": "Bercandaan Pejabat Ini Bikin Warga Maya Meradang!",
-        "kategori": "HEBOH WARGANET",
-        "tanggal": "2026-12-17",
-        "gaya_index": 3
-    },
-    {
         "judul_asli": "Berita - KPI Pusat",
         "judul_ai": "Ada Apa di Balik Sorotan KPI Pusat?",
         "kategori": "TRENDING HIBURAN & TOKOH",
@@ -1046,6 +1039,13 @@
         "judul_asli": "Kilas Balik 2026: 8 Kasus Viral yang Mengguncang Publik Indonesia dan Sorotan Netizen - Kronologi.id",
         "judul_ai": "Tahun 2026 Baru Dimulai, Deretan Kasus Ini Bikin Geger!",
         "kategori": "SOROTAN PUBLIK",
+        "tanggal": "2027-01-02",
+        "gaya_index": 3
+    },
+    {
+        "judul_asli": "Tahun Berganti, Harapan Tak Berubah, Gen Z Kritik Pemerintah, Perantau Keluhkan Ekonomi - Korankaltim.com",
+        "judul_ai": "Wajah Baru, Keluhan Lama: Gen Z Bersuara!",
+        "kategori": "POLITIK & KEBIJAKAN",
         "tanggal": "2027-01-02",
         "gaya_index": 3
     }
